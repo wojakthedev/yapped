@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#ffe27a"/>
+      <stop offset="0.55" stop-color="#ff8db0"/>
+      <stop offset="1" stop-color="#8b5cff"/>
+    </radialGradient>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f5bff"/>
+      <stop offset="1" stop-color="#1b2f9e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="320" cy="78" r="18" fill="#fff" opacity=".55"/>
+  <path d="M70 92l8 18 18 8-18 8-8 18-8-18-18-8 18-8z" fill="#fff" opacity=".85"/>
+  <!-- body / hoodie -->
+  <path d="M70 400c4-78 58-122 130-122s126 44 130 122z" fill="url(#hood)" stroke="#0d0b14" stroke-width="8"/>
+  <path d="M168 300l32 34 32-34" fill="none" stroke="#0d0b14" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M180 330v40M220 330v40" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <!-- neck -->
+  <rect x="176" y="250" width="48" height="44" rx="14" fill="#f4b58c" stroke="#0d0b14" stroke-width="8"/>
+  <!-- head -->
+  <ellipse cx="200" cy="186" rx="82" ry="90" fill="#ffc9a3" stroke="#0d0b14" stroke-width="8"/>
+  <!-- hair -->
+  <path d="M120 170c-6-62 40-104 92-100 48 4 82 40 74 96-16-22-40-34-66-36 8 10 10 18 8 26-24-20-62-26-108 14z" fill="#0d0b14"/>
+  <!-- headphones -->
+  <path d="M110 190c0-62 40-104 90-104s90 42 90 104" fill="none" stroke="#ff3d6e" stroke-width="14" stroke-linecap="round"/>
+  <rect x="96" y="176" width="30" height="56" rx="13" fill="#ff3d6e" stroke="#0d0b14" stroke-width="7"/>
+  <rect x="274" y="176" width="30" height="56" rx="13" fill="#ff3d6e" stroke="#0d0b14" stroke-width="7"/>
+  <!-- glasses + eyes -->
+  <circle cx="168" cy="196" r="22" fill="#fff" stroke="#0d0b14" stroke-width="7"/>
+  <circle cx="234" cy="196" r="22" fill="#fff" stroke="#0d0b14" stroke-width="7"/>
+  <path d="M190 194h22" stroke="#0d0b14" stroke-width="7"/>
+  <circle cx="172" cy="198" r="7" fill="#0d0b14"/>
+  <circle cx="238" cy="198" r="7" fill="#0d0b14"/>
+  <!-- blush + smile -->
+  <ellipse cx="146" cy="232" rx="13" ry="7" fill="#ff8db0" opacity=".75"/>
+  <ellipse cx="256" cy="232" rx="13" ry="7" fill="#ff8db0" opacity=".75"/>
+  <path d="M178 238c12 14 34 14 46 0" fill="none" stroke="#0d0b14" stroke-width="7" stroke-linecap="round"/>
+  <!-- speech bubble -->
+  <g transform="translate(270 232) rotate(8)">
+    <path d="M0 22c0-14 14-24 38-24s38 10 38 24-14 24-38 24c-6 0-12-1-17-2l-15 10 4-14C3 36 0 30 0 22z" fill="#fff" stroke="#0d0b14" stroke-width="6"/>
+    <circle cx="22" cy="22" r="4.5" fill="#0d0b14"/><circle cx="38" cy="22" r="4.5" fill="#0d0b14"/><circle cx="54" cy="22" r="4.5" fill="#0d0b14"/>
+  </g>
+</svg>
