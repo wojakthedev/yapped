@@ -23,7 +23,8 @@ export async function GET(req: Request) {
     return new Response("Forbidden", { status: 403 });
   }
 
-  const upstream = await fetch(target.toString(), { redirect: "error" }).catch(() => null);
+  // Workers support only "follow" and "manual"; a redirect then fails the ok check below.
+  const upstream = await fetch(target.toString(), { redirect: "manual" }).catch(() => null);
   const type = upstream?.headers.get("content-type") ?? "";
   if (!upstream?.ok || !type.startsWith("image/")) return new Response("Not found", { status: 404 });
   const body = await upstream.arrayBuffer();
