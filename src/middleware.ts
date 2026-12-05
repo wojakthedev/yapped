@@ -3,6 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 // Strict, nonce-based Content Security Policy plus security headers on every response.
 
 export function middleware(req: NextRequest) {
+  // Send www and the old *.pages.dev address to the canonical domain, so OAuth cookies and share links live on one host.
+  const site = process.env.SITE_URL;
+  const host = req.nextUrl.hostname;
+  if (site && (host.endsWith(".pages.dev") || host.startsWith("www."))) {
+    const target = new URL(req.nextUrl.pathname + req.nextUrl.search, site);
+    if (target.host !== req.nextUrl.host) return NextResponse.redirect(target, 301);
+  }
+
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV !== "production";
 

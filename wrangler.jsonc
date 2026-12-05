@@ -22,6 +22,7 @@
   ],
   // Non-secret configuration. Secrets (X_CLIENT_SECRET, SESSION_SECRET) go in `wrangler secret put`.
   "vars": {
+    "SITE_URL": "https://yapped.site",
     "OWNER_X_USERNAME": "WojakTheDev",
     "WRAP_YEAR": "2026",
     "MAX_POSTS_PER_USER": "500",

@@ -98,7 +98,7 @@ npx wrangler secret put X_CLIENT_SECRET
 
 `SITE_URL` is optional: without it the site uses the request's own host (fine on `workers.dev`). Set it in `wrangler.jsonc` → `vars` once you have a final domain, so the X callback URL is fixed.
 
-### Live deploy: Cloudflare Pages (https://yapped-1z6.pages.dev)
+### Live deploy: Cloudflare Pages (https://yapped.site)
 
 The live site runs on Cloudflare Pages in advanced mode: the OpenNext worker is bundled into `_worker.js` and the static files go to the CDN. This route avoids `workerd.exe` entirely, so it works on this Windows PC. Config: `cf-pages/wrangler.jsonc` (not `pages/`, which Next.js reserves) (same D1 database and vars).
 
@@ -110,7 +110,7 @@ cd cf-pages; npx.cmd wrangler pages secret put X_CLIENT_ID --project-name yapped
 cd cf-pages; npx.cmd wrangler pages secret put X_CLIENT_SECRET --project-name yapped; cd ..
 ```
 
-Pages applies new secrets on the **next** deployment, so deploy again after setting them. The X callback URL is `https://yapped-1z6.pages.dev/api/auth/callback`.
+Pages applies new secrets on the **next** deployment, so deploy again after setting them. The X callback URL is `https://yapped.site/api/auth/callback`. `SITE_URL` is set in `cf-pages/wrangler.jsonc`; the old `yapped-1z6.pages.dev` address 301-redirects there (see `src/middleware.ts`).
 
 **Windows note.** `opennextjs-cloudflare deploy` starts `workerd.exe` (the local Workers runtime) to read bindings. If Windows Smart App Control / Application Control blocks that binary (`spawn UNKNOWN`, or "An Application Control policy has blocked this file"), build normally and upload with wrangler directly. `OPEN_NEXT_DEPLOY` is the flag OpenNext itself sets when it calls wrangler, so wrangler doesn't hand the deploy back to OpenNext:
 

@@ -16,6 +16,7 @@
     }
   ],
   "vars": {
+    "SITE_URL": "https://yapped.site",
     "OWNER_X_USERNAME": "WojakTheDev",
     "WRAP_YEAR": "2026",
     "MAX_POSTS_PER_USER": "500",
