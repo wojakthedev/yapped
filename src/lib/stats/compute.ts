@@ -12,6 +12,7 @@ export interface ComputeInput {
   repostsIncluded: boolean;
   now?: Date;
   avatarUrl?: string | null;
+  source?: "api" | "archive";
 }
 
 // ---------- helpers ----------
@@ -372,6 +373,9 @@ export function computeStats(input: ComputeInput): WrapStats {
     words: wordsTop,
     hashtags: topCounted(tagMap, 10),
     mentions: topCounted(mentionMap, 5),
+    mostLiked: ranked.slice(0, 10).map((p) => toTopPost(p, username)),
+    circle: topCounted(mentionMap, 10),
+    source: input.source ?? "api",
     personality,
     funFact: funFactFor({ words, activeDays, replies, views, posts, dayOfYear }),
   };

@@ -487,7 +487,8 @@ export function WordsCard(p: CardProps) {
   const words = stats.words.slice(0, 12);
   const maxCount = Math.max(1, ...words.map((w) => w.count));
   const colors = [theme.ink, theme.accent, theme.accent2, theme.soft];
-  const hasCircle = stats.mentions.length > 0;
+  // The full circle has its own card now; keep the mini version only for older cached wraps.
+  const hasCircle = stats.mentions.length > 0 && !(stats.circle && stats.circle.length > 0);
   const circleColors = [theme.accent, theme.accent2, "#ffb800"];
   // Keep hashtag pills on one row: take up to 3 while their text stays short enough.
   const tags: typeof stats.hashtags = [];
@@ -707,13 +708,143 @@ export function SummaryCard(p: CardProps) {
   );
 }
 
+// ------------------------------------------------------------------ Most liked (top 10)
+
+export function MostLikedCard(p: CardProps) {
+  const { stats, theme } = p;
+  const list = stats.mostLiked && stats.mostLiked.length > 0 ? stats.mostLiked : stats.topPost ? [stats.topPost, ...stats.runnersUp] : [];
+  const [top, ...rest] = list;
+  const dark = Boolean(theme.dark);
+  return (
+    <CardFrame {...p}>
+      <Sparkle size={18} className="absolute" style={{ left: 28, top: 100 }} />
+      <div className="absolute inset-x-0 top-[52px] flex justify-center">
+        <Pop from="scale">
+          <Bubble dark={theme.dark} shadow={theme.accent} size={22}>
+            Your most
+            <br />
+            liked posts
+          </Bubble>
+        </Pop>
+      </div>
+
+      {top ? (
+        <>
+          <Pop delay={0.15} rotate={-1.2} className="absolute left-[18px] right-[18px] top-[132px]">
+            <div className="relative rounded-[20px] border-[2.5px] border-ink bg-white px-4 pb-3 pt-3.5 text-ink" style={{ boxShadow: `5px 5px 0 ${dark ? theme.accent : INK}` }}>
+              <div className="flex items-end gap-2">
+                <Glyph name="heart" size={30} color="#ff2e58" />
+                <CountUp value={top.likes} className="font-condensed text-[44px] leading-[0.9]" />
+                <span className="mb-1 font-mono text-[9px] uppercase tracking-[0.08em]">likes · {postDate(top.createdAt)}</span>
+              </div>
+              <p className="mt-1.5 line-clamp-3 break-words font-body text-[13.5px] font-semibold leading-[1.3]" dir="auto">
+                {top.text || "(media post)"}
+              </p>
+            </div>
+          </Pop>
+          <Pop from="scale" delay={0.5} className="absolute" style={{ right: 4, top: 112 }}>
+            <Burst size={60} color="#ffd23f" rotate={14} textSize={20}>
+              #1
+            </Burst>
+          </Pop>
+
+          <div className="absolute inset-x-[18px] top-[300px]">
+            {rest.slice(0, 9).map((r, i) => (
+              <Pop key={r.id} delay={0.55 + i * 0.06} from="left">
+                <div className={`mb-[4px] flex h-[27px] items-center gap-2 rounded-[10px] px-2 ${dark ? "bg-white/10" : "bg-white/75"}`} style={{ border: dark ? "1px solid #ffffff2a" : `1.5px solid ${INK}` }}>
+                  <span className="w-[16px] shrink-0 text-center font-mono text-[9.5px] font-bold opacity-70">{String(i + 2).padStart(2, "0")}</span>
+                  <span className="min-w-0 flex-1 truncate font-body text-[11.5px] font-semibold" dir="auto">
+                    {r.text || "(media post)"}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10.5px] font-bold">♥ {compact(r.likes)}</span>
+                </div>
+              </Pop>
+            ))}
+          </div>
+        </>
+      ) : (
+        <Pop delay={0.2} className="absolute inset-x-8 top-[260px]">
+          <Caption>{c.topPostEmpty}</Caption>
+        </Pop>
+      )}
+      <span className="sr-only">{c.topPost}</span>
+    </CardFrame>
+  );
+}
+
+// ------------------------------------------------------------------ Circle (top 10 people)
+
+export function InnerCircleCard(p: CardProps) {
+  const { stats, theme } = p;
+  const people = (stats.circle && stats.circle.length > 0 ? stats.circle : stats.mentions).slice(0, 10);
+  const cx = 180, cy = 338, rx = 122, ry = 142;
+  const colors = [theme.accent, theme.accent2, "#ffc531", "#8b5cff", "#3ddc97", "#ff8a3d", "#2fb7ff", "#ff5fa2", "#c8ff3d", "#ffd23f"];
+  return (
+    <CardFrame {...p}>
+      <Sparkle size={16} className="absolute" style={{ left: 26, top: 112 }} />
+      <div className="absolute inset-x-0 top-[52px] flex justify-center">
+        <Pop from="scale">
+          <Bubble dark={theme.dark} shadow={theme.accent} size={24} tail="right">
+            Your
+            <br />
+            circle
+          </Bubble>
+        </Pop>
+      </div>
+
+      {people.length === 0 ? (
+        <Pop delay={0.2} className="absolute inset-x-8 top-[280px]">
+          <Caption>You kept to yourself this year. Mysterious.</Caption>
+        </Pop>
+      ) : (
+        <>
+          <svg aria-hidden viewBox="0 0 360 640" className="absolute inset-0" width={360} height={640}>
+            <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={theme.ink} strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="3 6" />
+            {people.map((_, i) => {
+              const a = (i / people.length) * Math.PI * 2 - Math.PI / 2;
+              return <line key={i} x1={cx} y1={cy} x2={r2(cx + Math.cos(a) * rx)} y2={r2(cy + Math.sin(a) * ry)} stroke={theme.ink} strokeOpacity="0.15" strokeWidth="1" />;
+            })}
+          </svg>
+
+          <Pop from="scale" delay={0.1} className="absolute" style={{ left: cx - 40, top: cy - 40 }}>
+            <Avatar src={stats.profile.avatarUrl} name={stats.profile.name} size={80} style={{ boxShadow: `0 0 0 3px #fff, 0 0 0 5.5px ${theme.dark ? theme.accent : INK}` }} />
+          </Pop>
+
+          {people.map((m, i) => {
+            const a = (i / people.length) * Math.PI * 2 - Math.PI / 2;
+            const x = cx + Math.cos(a) * rx;
+            const y = cy + Math.sin(a) * ry;
+            const handle = m.text.replace(/^@/, "");
+            return (
+              <Pop key={m.text} from="scale" delay={0.25 + i * 0.07} className="absolute flex w-[96px] flex-col items-center" style={{ left: r2(x - 48), top: r2(y - 22) }}>
+                <div className="relative">
+                  <GlossyChip shape="ball" color={colors[i % colors.length]} size={44} rotate={((i * 37) % 14) - 7}>
+                    {handle[0]?.toUpperCase()}
+                  </GlossyChip>
+                  <span className="absolute -right-1.5 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-[1.5px] border-ink bg-white px-0.5 font-mono text-[9px] font-bold text-ink">{i + 1}</span>
+                </div>
+                <span className="mt-0.5 max-w-[96px] truncate rounded-full bg-ink px-1.5 py-[1px] font-mono text-[8.5px] text-white">@{handle}</span>
+              </Pop>
+            );
+          })}
+
+          <Pop delay={1} className="absolute inset-x-7 top-[548px]">
+            <Caption className="!text-[12.5px]">{`The people you talked to most in ${stats.year}. #1 is @${people[0].text.replace(/^@/, "")}, ${people[0].count} times.`}</Caption>
+          </Pop>
+        </>
+      )}
+    </CardFrame>
+  );
+}
+
 export const CARDS = [
   { id: "intro", title: "Intro", Component: IntroCard },
   { id: "numbers", title: "Your year in numbers", Component: NumbersCard },
   { id: "busiest-month", title: "Busiest month", Component: MonthCard },
   { id: "daily-rhythm", title: "Daily rhythm", Component: RhythmCard },
-  { id: "top-post", title: "Top post", Component: TopPostCard },
+  { id: "most-liked", title: "Most liked posts", Component: MostLikedCard },
   { id: "vocabulary", title: "Vocabulary", Component: WordsCard },
+  { id: "circle", title: "Your circle", Component: InnerCircleCard },
   { id: "personality", title: "Personality", Component: PersonalityCard },
   { id: "summary", title: "Summary", Component: SummaryCard },
 ] as const;

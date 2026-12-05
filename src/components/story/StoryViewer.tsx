@@ -291,6 +291,12 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
   const cardProps = { stats, total, siteHost };
 
   // ---------- pieces ----------
+  const Unlock = stats.lite && !demo ? (
+    <Link href="/wrap/archive" className="block rounded-[18px] border-2 border-[#ffd23f] bg-[#ffd23f]/10 p-4 transition hover:bg-[#ffd23f]/20">
+      <div className="font-display text-[16px] font-extrabold tracking-[-0.02em] text-[#ffd23f]">Unlock your full wrap, free</div>
+      <p className="mt-1 text-[13px] leading-snug text-white/75">Add your X archive to get your most liked posts, your circle, busiest month and more. It&apos;s read on your device only.</p>
+    </Link>
+  ) : null;
   const ThemePicker = (
     <div role="radiogroup" aria-label="Card colours" className="flex flex-wrap gap-2">
       {THEME_CHOICES.map((id) => {
@@ -482,6 +488,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
             ))}
           </div>
           <ActionButtons />
+          {Unlock}
           <div className="space-y-2">
             <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/60">Card colours</div>
             {ThemePicker}
@@ -519,6 +526,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
                 </button>
               </div>
               <ActionButtons compact />
+              {Unlock && <div className="mt-4">{Unlock}</div>}
               <div className="mt-5 space-y-2">
                 <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/60">Card colours</div>
                 {ThemePicker}

@@ -13,7 +13,7 @@ export interface Theme {
   dark?: boolean;
 }
 
-export type ThemeId = "sky" | "peach" | "mint" | "lemon" | "lilac" | "ocean" | "midnight" | "onyx";
+export type ThemeId = "sky" | "peach" | "mint" | "lemon" | "lilac" | "ocean" | "rose" | "midnight" | "onyx";
 
 export const THEMES: Record<ThemeId, Theme> = {
   sky: {
@@ -82,6 +82,17 @@ export const THEMES: Record<ThemeId, Theme> = {
     accent2: "#0f6fd6",
     paper: "#fffdf8",
   },
+  rose: {
+    id: "rose",
+    name: "Rose Candy",
+    base: "#ffe3ec",
+    blobs: ["#ff8fb4", "#ffc27a", "#ffd6e6", "#ff6f9c"],
+    ink: "#1f0912",
+    soft: "#66293d",
+    accent: "#2f5bff",
+    accent2: "#ff2e6e",
+    paper: "#fff8fa",
+  },
   midnight: {
     id: "midnight",
     name: "Midnight Glow",
@@ -108,20 +119,20 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
 };
 
-export const LIGHT_THEME_IDS: ThemeId[] = ["sky", "peach", "mint", "lemon", "lilac", "ocean"];
+export const LIGHT_THEME_IDS: ThemeId[] = ["sky", "peach", "mint", "lemon", "lilac", "ocean", "rose"];
 export const ALL_THEME_IDS: ThemeId[] = ["onyx", ...LIGHT_THEME_IDS, "midnight"];
 
 export type ThemeChoice = ThemeId | "mixed";
 
 /** Default per-card rotation: every card gets its own background. */
-const MIXED: ThemeId[] = ["onyx", "lemon", "mint", "peach", "ocean", "lilac", "sky", "midnight"];
+const MIXED: ThemeId[] = ["onyx", "lemon", "mint", "peach", "ocean", "lilac", "rose", "sky", "midnight"];
 
 export function themeForCard(index: number, choice: ThemeChoice, opts: { nightOwl?: boolean } = {}): Theme {
   if (choice !== "mixed") return THEMES[choice];
   // The rhythm card goes dark for night owls.
   // Swap with the last card so no two cards share a background.
   if (opts.nightOwl && index === 3) return THEMES.midnight;
-  if (opts.nightOwl && index === 7) return THEMES.peach;
+  if (opts.nightOwl && index === MIXED.indexOf("midnight")) return THEMES.peach;
   return THEMES[MIXED[index % MIXED.length]];
 }
 

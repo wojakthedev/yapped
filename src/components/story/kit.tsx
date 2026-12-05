@@ -31,6 +31,7 @@ export function coverageLine(stats: WrapStats): string {
   const c = stats.coverage;
   if (stats.totals.posts === 0) return `No posts found in ${stats.year}`;
   const range = c.from && c.to ? `${shortDate(c.from)} – ${shortDate(c.to)}, ${stats.year}` : `${stats.year}`;
+  if (stats.source === "archive") return `${stats.totals.posts} posts · ${range} · from your X archive`;
   return c.capped ? `Latest ${c.fetched} posts · ${range} · partial year` : `${stats.totals.posts} posts · ${range}`;
 }
 

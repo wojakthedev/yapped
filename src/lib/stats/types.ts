@@ -148,6 +148,12 @@ export interface WrapStats {
   words: Counted[];
   hashtags: Counted[];
   mentions: Counted[];
+  /** Top 10 authored posts by likes (optional: older cached wraps lack it). */
+  mostLiked?: TopPost[];
+  /** Top 10 people you mentioned or replied to most. */
+  circle?: Counted[];
+  /** Where the posts came from: the X API, or the user's own archive read in their browser. */
+  source?: "api" | "archive";
   personality: Personality;
   funFact: string;
 }
