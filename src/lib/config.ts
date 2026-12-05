@@ -52,6 +52,8 @@ export function config() {
     /** What to do if X does not return `connection_status`: "block" (safe default) or "honor". */
     followFallback: read("FOLLOW_GATE_FALLBACK") === "honor" ? ("honor" as const) : ("block" as const),
     includeReposts: read("INCLUDE_REPOSTS") !== "false",
+    /** "lite": wrap from the profile only (no paid post reads). "full": the 8-card post-based wrap. */
+    wrapMode: read("WRAP_MODE") === "lite" ? ("lite" as const) : ("full" as const),
     /** Pay-per-use rates in micro-dollars. Check https://docs.x.com/x-api/getting-started/pricing */
     pricePostMicros: Math.round(num("X_PRICE_POST_READ_USD", 0.005, 0, 1) * 1_000_000),
     priceUserMicros: Math.round(num("X_PRICE_USER_READ_USD", 0.01, 0, 1) * 1_000_000),

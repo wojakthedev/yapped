@@ -1,4 +1,5 @@
 import { computeStats } from "./compute";
+import { computeLite } from "./lite";
 import type { RawPost, RawProfile, WrapStats } from "./types";
 
 // Deterministic mock data for `?demo=1`: runs through the real stats engine,
@@ -172,6 +173,17 @@ export function demoStats(year = 2026): WrapStats {
     capped: false,
     repostsIncluded: true,
     now,
+    avatarUrl: "/owner-avatar.jpg",
+  });
+  return { ...stats, demo: true };
+}
+
+/** Demo for the free Lite wrap: profile numbers only. */
+export function demoLiteStats(year = 2026): WrapStats {
+  const stats = computeLite({
+    profile: { ...DEMO_PROFILE, public_metrics: { ...DEMO_PROFILE.public_metrics, like_count: 41_250, listed_count: 212 } },
+    year,
+    now: new Date(`${year}-12-05T12:00:00Z`),
     avatarUrl: "/owner-avatar.jpg",
   });
   return { ...stats, demo: true };

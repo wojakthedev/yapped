@@ -27,6 +27,7 @@ const shortDate = (iso: string | null) => {
 };
 
 export function coverageLine(stats: WrapStats): string {
+  if (stats.lite) return "Lite wrap · profile stats, all time";
   const c = stats.coverage;
   if (stats.totals.posts === 0) return `No posts found in ${stats.year}`;
   const range = c.from && c.to ? `${shortDate(c.from)} – ${shortDate(c.to)}, ${stats.year}` : `${stats.year}`;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { demoStats } from "@/lib/stats/demo";
+import { demoLiteStats, demoStats } from "@/lib/stats/demo";
 import type { WrapStats } from "@/lib/stats/types";
 import { meshBackground, THEMES } from "@/lib/themes";
 import { Bubble, Caption } from "./decor";
@@ -22,7 +22,7 @@ const MESSAGES: Record<ErrorCode, { title: string; body: string; action: "reconn
   network: { title: "Connection hiccup", body: "We couldn't reach the server. Check your connection and retry.", action: "retry" },
 };
 
-export function WrapClient({ demo, year, siteUrl }: { demo: boolean; year: number; siteUrl: string }) {
+export function WrapClient({ demo, lite = false, year, siteUrl }: { demo: boolean; lite?: boolean; year: number; siteUrl: string }) {
   const [stats, setStats] = useState<WrapStats | null>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -35,7 +35,7 @@ export function WrapClient({ demo, year, siteUrl }: { demo: boolean; year: numbe
     const minDelay = new Promise((r) => setTimeout(r, demo ? 2200 : 3200));
 
     if (demo) {
-      const s = demoStats(year);
+      const s = lite ? demoLiteStats(year) : demoStats(year);
       minDelay.then(() => setStats(s));
       return;
     }
@@ -63,7 +63,7 @@ export function WrapClient({ demo, year, siteUrl }: { demo: boolean; year: numbe
         setError("network");
       }
     })();
-  }, [attempt, demo, year]);
+  }, [attempt, demo, lite, year]);
 
   if (stats) return <StoryViewer stats={stats} siteUrl={siteUrl} demo={demo} />;
   if (!error) return <LoadingScreen year={year} demo={demo} />;

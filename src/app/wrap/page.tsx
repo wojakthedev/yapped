@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Your wrap", robots: { index: false }
 export default async function WrapPage({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
   const { demo } = await searchParams;
   const cfg = config();
-  const isDemo = demo === "1";
+  const isDemo = demo === "1" || demo === "lite";
   if (!isDemo) {
     const session = await readSession();
     if (!session) redirect("/start");
@@ -22,7 +22,7 @@ export default async function WrapPage({ searchParams }: { searchParams: Promise
   const locked = isDemo && (await cookies()).get(UNLOCK_COOKIE)?.value !== "1";
   return (
     <>
-      <WrapClient demo={isDemo} year={cfg.year} siteUrl={await publicSiteUrl()} />
+      <WrapClient demo={isDemo} lite={demo === "lite"} year={cfg.year} siteUrl={await publicSiteUrl()} />
       {locked && <FollowWall year={cfg.year} />}
     </>
   );

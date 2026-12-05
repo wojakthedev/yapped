@@ -37,6 +37,7 @@ export interface RawProfile {
     following_count?: number;
     tweet_count?: number;
     like_count?: number;
+    listed_count?: number;
   };
 }
 
@@ -83,8 +84,22 @@ export interface Personality {
 
 export type RhythmId = "night-owl" | "early-bird" | "lunch-break" | "nine-to-five" | "golden-hour" | "prime-time" | "none";
 
+/** Profile-only numbers for the free "Lite" wrap (no post reads needed). */
+export interface LiteData {
+  lifetimePosts: number;
+  likesGiven: number;
+  listed: number;
+  daysOnX: number | null;
+  postsPerDay: number | null;
+  joinedYear: number | null;
+  /** Followers per account followed. */
+  ratio: number;
+}
+
 export interface WrapStats {
   version: 1;
+  /** Present on a Lite wrap: built from the profile alone, so the post-based fields are empty. */
+  lite?: LiteData;
   year: number;
   generatedAt: string;
   timezone: string;

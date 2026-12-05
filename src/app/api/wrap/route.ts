@@ -3,6 +3,7 @@ import { userKey } from "@/lib/crypto";
 import { clientIp, json, limit, sameOrigin } from "@/lib/http";
 import { followPassed, readSession, sessionSecret, writeSession } from "@/lib/session";
 import { computeStats, safeTimezone } from "@/lib/stats/compute";
+import { computeLite } from "@/lib/stats/lite";
 import type { WrapStats } from "@/lib/stats/types";
 import { getStore } from "@/lib/store";
 import { fetchYearPosts, revokeToken, XApiError } from "@/lib/x-api";
@@ -33,10 +34,24 @@ export async function POST(req: Request) {
   const store = getStore();
   const key = await userKey(session.uid, sessionSecret());
   const cached = await store.getStats(key);
-  if (cached) return json({ stats: JSON.parse(cached) as WrapStats, cached: true });
+  if (cached) {
+    const stats = JSON.parse(cached) as WrapStats;
+    // Serve the cache only if it was built in the current mode (lite vs full).
+    if (Boolean(stats.lite) === (cfg.wrapMode === "lite")) return json({ stats, cached: true });
+  }
 
   if (!session.tok) return json({ error: "reconnect" }, 401);
   if (cfg.isProd && !store.durable) return json({ error: "not_configured" }, 503);
+
+  // Lite mode: the profile we already read at sign-in is all we need, so no post reads and no spend.
+  if (cfg.wrapMode === "lite") {
+    const stats = computeLite({ profile: session.p, year: cfg.year, avatarUrl: avatarPath(session.p.profile_image_url) });
+    await store.putStats(key, JSON.stringify(stats), STATS_TTL_S);
+    await revokeToken(cfg, session.tok);
+    const { tok: _tok, exp: _exp, ...rest } = session;
+    await writeSession(rest);
+    return json({ stats, cached: false });
+  }
 
   const userLimited = await limit(`wrap:user:${session.uid}`, cfg.perUserDailyGenerations, 86_400);
   if (userLimited) return userLimited;

@@ -24,6 +24,7 @@
     "MONTHLY_BUDGET_USD": "300",
     "PER_USER_DAILY_GENERATIONS": "2",
     "FOLLOW_GATE_FALLBACK": "block",
-    "INCLUDE_REPOSTS": "true"
+    "INCLUDE_REPOSTS": "true",
+    "WRAP_MODE": "lite"
   }
 }

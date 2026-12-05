@@ -9,8 +9,9 @@ import { cardToBlob, downloadBlob, shareFiles, tweetIntent, zipBlobs } from "@/l
 import type { WrapStats } from "@/lib/stats/types";
 import { ALL_THEME_IDS, meshBackground, themeForCard, THEMES, type ThemeChoice } from "@/lib/themes";
 import { Mark } from "../Logo";
-import { CARDS } from "./cards";
-import { CARD_H, CARD_W } from "./kit";
+import { CARDS as FULL_CARDS } from "./cards";
+import { LITE_CARDS } from "./liteCards";
+import { CARD_H, CARD_W, type CardProps } from "./kit";
 
 const DURATION_MS = 7000;
 
@@ -64,6 +65,7 @@ function XLogo({ size = 16 }: { size?: number }) {
 }
 
 export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUrl: string; demo: boolean }) {
+  const CARDS = (stats.lite ? LITE_CARDS : FULL_CARDS) as readonly { id: string; title: string; Component: (p: CardProps) => ReactNode }[];
   const total = CARDS.length;
   const reduced = Boolean(useReducedMotion());
   const [index, setIndex] = useState(0);
@@ -241,7 +243,9 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
 
   const shareText = demo
     ? `Just tried Yapped, a story-style year in review for X. Get yours:`
-    : `My ${stats.year} on X, yapped: ${stats.totals.posts} posts${stats.peakHour ? `, peak hour ${hourLabel(stats.peakHour.hour)}` : ""}, and I'm officially a ${stats.personality.title}. Get yours:`;
+    : stats.lite
+      ? `${stats.profile.accountAgeYears ?? 0} years on X, ${stats.lite.lifetimePosts.toLocaleString("en-US")} posts, and I'm officially a ${stats.personality.title}. Get yours:`
+      : `My ${stats.year} on X, yapped: ${stats.totals.posts} posts${stats.peakHour ? `, peak hour ${hourLabel(stats.peakHour.hour)}` : ""}, and I'm officially a ${stats.personality.title}. Get yours:`;
 
   const shareOnX = () => {
     window.open(tweetIntent(shareText, siteUrl), "_blank", "noopener,noreferrer");
@@ -467,7 +471,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
             </div>
             <h1 className="mt-1 font-display text-[30px] font-extrabold leading-tight tracking-[-0.04em]">{CARDS[index].title}</h1>
             <p className="mt-1 text-[14px] text-white/70">
-              @{stats.profile.username} · {stats.totals.posts} posts · {stats.year}
+              @{stats.profile.username} · {stats.lite ? `${stats.lite.lifetimePosts.toLocaleString("en-US")} posts all time` : `${stats.totals.posts} posts`} · {stats.year}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

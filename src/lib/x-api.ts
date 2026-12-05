@@ -92,6 +92,8 @@ export async function getMe(token: string): Promise<ProfileLite> {
       followers_count: d.public_metrics?.followers_count,
       following_count: d.public_metrics?.following_count,
       tweet_count: d.public_metrics?.tweet_count,
+      like_count: d.public_metrics?.like_count,
+      listed_count: d.public_metrics?.listed_count,
     },
   };
 }
