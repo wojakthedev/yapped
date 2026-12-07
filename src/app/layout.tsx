@@ -15,15 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const baseMetadata: Metadata = {
   title: { default: "Yapped · Your year on X, wrapped", template: "%s · Yapped" },
-  description: "Eight story cards about your year on X: your busiest month, your 2 AM posting habit, your top post and your posting personality. Private by design.",
+  description: "Story cards about your year on X, from your busiest month and 2 AM posting habit to your top post and posting personality. Private by design.",
   applicationName: "Yapped",
   openGraph: {
     type: "website",
     title: "Yapped · Your year on X, wrapped",
-    description: "Your busiest month, your peak posting hour, your top post and your posting personality, as 8 shareable story cards.",
+    description: "Your busiest month, your peak posting hour, your top post and your posting personality in shareable story cards.",
     siteName: "Yapped",
   },
-  twitter: { card: "summary_large_image", title: "Yapped · Your year on X, wrapped", description: "8 story cards about your year on X. Private by design." },
+  twitter: { card: "summary_large_image", title: "Yapped · Your year on X, wrapped", description: "Story cards about your year on X. Private by design." },
   manifest: "/manifest.webmanifest",
 };
 

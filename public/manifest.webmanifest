@@ -1,7 +1,7 @@
 {
   "name": "Yapped · Your year on X, wrapped",
   "short_name": "Yapped",
-  "description": "Eight story cards about your year on X.",
+  "description": "Story cards about your year on X.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

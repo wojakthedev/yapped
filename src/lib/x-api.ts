@@ -1,6 +1,7 @@
 import "server-only";
 import type { AppConfig } from "./config";
 import type { ProfileLite } from "./session";
+import { safeTimezone } from "./stats/compute";
 import type { RawPost } from "./stats/types";
 
 // Thin X API v2 client. Every call here costs money under pay-per-use pricing,
@@ -119,6 +120,54 @@ export async function checkFollow(token: string, owner: string): Promise<FollowC
 }
 
 const TWEET_FIELDS = "created_at,public_metrics,referenced_tweets,entities,in_reply_to_user_id,author_id,attachments";
+const MIN_TIMELINE_PAGE_SIZE = 5;
+const MAX_TIMELINE_PAGE_SIZE = 100;
+const TIMELINE_HISTORY_LIMIT = 3200;
+const MAX_TIMELINE_PAGES = 40;
+const EARLIEST_TIMELINE_SECOND = Date.UTC(2010, 10, 6) / 1000;
+
+interface TimelinePost extends RawPost {
+  note_tweet?: { text: string; entities?: RawPost["entities"] };
+  note_post?: TimelinePost["note_tweet"];
+  referenced_posts?: RawPost["referenced_tweets"];
+  public_metrics?: NonNullable<RawPost["public_metrics"]> & { repost_count?: number };
+}
+
+interface TimelinePage {
+  data?: TimelinePost[];
+  meta?: { next_token?: string; result_count?: number };
+  errors?: { status?: number }[];
+}
+
+function normalizePost(post: TimelinePost): RawPost {
+  const { note_tweet, note_post, referenced_posts, public_metrics, ...base } = post;
+  const note = note_tweet ?? note_post;
+  return {
+    ...base,
+    text: note?.text ?? post.text,
+    entities: note ? note.entities : post.entities,
+    referenced_tweets: post.referenced_tweets ?? referenced_posts,
+    public_metrics: public_metrics && {
+      ...public_metrics,
+      retweet_count: public_metrics.retweet_count ?? public_metrics.repost_count,
+    },
+  };
+}
+
+function startOfYear(year: number, localYear: Intl.DateTimeFormat): number {
+  const utcMidnight = Date.UTC(year, 0, 1) / 1000;
+  let low = utcMidnight - 86_400;
+  let high = utcMidnight + 86_400;
+  // Locate the UTC second when Jan 1 begins in the viewer's time zone.
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (Number(localYear.format(middle * 1000)) < year) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+const apiTimestamp = (second: number) => new Date(second * 1000).toISOString().replace(".000Z", "Z");
 
 /**
  * Fetches the authenticated user's posts for `year`, newest first, stopping at `cap`.
@@ -127,40 +176,65 @@ const TWEET_FIELDS = "created_at,public_metrics,referenced_tweets,entities,in_re
 export async function fetchYearPosts(
   token: string,
   userId: string,
-  opts: { year: number; cap: number; includeReposts: boolean },
+  opts: { year: number; timezone?: string; cap: number; includeReposts: boolean; onRead?: (count: number) => void },
 ): Promise<{ posts: RawPost[]; capped: boolean }> {
-  // Start 14h early so posts on Jan 1 in UTC+14 time zones are included; the engine filters by local year.
-  const start = new Date(Date.UTC(opts.year, 0, 1) - 14 * 3_600_000).toISOString().replace(/\.\d{3}Z$/, "Z");
-  const endMs = Math.min(Date.now() - 15_000, Date.UTC(opts.year + 1, 0, 1) + 14 * 3_600_000);
-  const end = new Date(endMs).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const localYear = new Intl.DateTimeFormat("en-US", { timeZone: safeTimezone(opts.timezone), year: "numeric" });
+  const start = startOfYear(opts.year, localYear);
+  const end = Math.min(Math.floor(Date.now() / 1000) - 15, startOfYear(opts.year + 1, localYear));
+  if (end <= start) return { posts: [], capped: false };
+  if (end <= EARLIEST_TIMELINE_SECOND) return { posts: [], capped: true };
+
+  const params = new URLSearchParams({
+    start_time: apiTimestamp(Math.max(start, EARLIEST_TIMELINE_SECOND)),
+    end_time: apiTimestamp(end),
+    // X returns post impressions as part of public_metrics, including for older posts.
+    "tweet.fields": `${TWEET_FIELDS},note_tweet`,
+  });
+  if (!opts.includeReposts) params.set("exclude", "retweets");
+
   const posts: RawPost[] = [];
-  let next: string | undefined;
-  let capped = false;
+  const seenTokens = new Set<string>();
+  const cap = Math.min(opts.cap, TIMELINE_HISTORY_LIMIT);
+  let remaining = cap;
+  let capped = start < EARLIEST_TIMELINE_SECOND;
+  let useLongText = true;
 
-  for (let page = 0; page < 40; page++) {
-    const remaining = opts.cap - posts.length;
-    const params = new URLSearchParams({
-      max_results: String(Math.min(100, Math.max(5, remaining))),
-      start_time: start,
-      end_time: end,
-      "tweet.fields": TWEET_FIELDS,
-    });
-    if (!opts.includeReposts) params.set("exclude", "retweets");
-    if (next) params.set("pagination_token", next);
+  for (let page = 0; page < MAX_TIMELINE_PAGES; page++) {
+    if (remaining < MIN_TIMELINE_PAGE_SIZE) return { posts, capped: true };
 
-    const json = await getJson<{ data?: RawPost[]; meta?: { next_token?: string; result_count?: number } }>(
-      `${API}/users/${encodeURIComponent(userId)}/tweets?${params}`,
-      token,
-    );
-    const data = json.data ?? [];
-    const take = data.slice(0, remaining);
-    posts.push(...take);
-    next = json.meta?.next_token;
-    if (posts.length >= opts.cap) {
-      capped = data.length > take.length || Boolean(next);
-      break;
+    // Leave room for a valid last page if a full page would leave fewer than five reads.
+    const pageSize = remaining > MAX_TIMELINE_PAGE_SIZE && remaining < MAX_TIMELINE_PAGE_SIZE + MIN_TIMELINE_PAGE_SIZE
+      ? remaining - MIN_TIMELINE_PAGE_SIZE
+      : Math.min(MAX_TIMELINE_PAGE_SIZE, remaining);
+    params.set("max_results", String(pageSize));
+
+    const url = `${API}/users/${encodeURIComponent(userId)}/tweets`;
+    let response: TimelinePage;
+    try {
+      response = await getJson<TimelinePage>(`${url}?${params}`, token);
+    } catch (err) {
+      if (!useLongText || !(err instanceof XApiError) || err.code !== "bad_request") throw err;
+      // Some X API clients receive a validation error for the optional long-text field.
+      useLongText = false;
+      params.set("tweet.fields", TWEET_FIELDS);
+      response = await getJson<TimelinePage>(`${url}?${params}`, token);
     }
-    if (!next) break;
+
+    const data = response.data ?? [];
+    opts.onRead?.(data.length);
+    if (data.length > pageSize) throw new XApiError(502, "upstream");
+    if (response.errors?.length) {
+      if (data.length === 0) throw toError(response.errors[0].status ?? 502);
+      capped = true;
+    }
+
+    posts.push(...data.map(normalizePost));
+    remaining -= data.length;
+    const next = response.meta?.next_token;
+    if (!next) return { posts, capped: capped || posts.length === TIMELINE_HISTORY_LIMIT };
+    if (seenTokens.has(next)) return { posts, capped: true };
+    seenTokens.add(next);
+    params.set("pagination_token", next);
   }
-  return { posts, capped };
+  return { posts, capped: true };
 }

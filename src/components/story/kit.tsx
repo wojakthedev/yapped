@@ -38,6 +38,7 @@ export function coverageLine(stats: WrapStats): string {
 export interface CardProps {
   stats: WrapStats;
   theme: Theme;
+  themeIndex?: number;
   index: number;
   total: number;
   active: boolean;
@@ -46,7 +47,7 @@ export interface CardProps {
 }
 
 /** 360x640 story canvas: mesh gradient, drifting glow, grain, header and footer. */
-export function CardFrame({ stats, theme, index, total, active, still, children, siteHost }: CardProps & { children: ReactNode }) {
+export function CardFrame({ stats, theme, index, themeIndex = index, total, active, still, children, siteHost }: CardProps & { children: ReactNode }) {
   const reduced = Boolean(useReducedMotion());
   const ink = theme.ink;
   return (
@@ -54,7 +55,7 @@ export function CardFrame({ stats, theme, index, total, active, still, children,
       <div
         data-still={still ? "true" : "false"}
         className="relative overflow-hidden"
-        style={{ width: CARD_W, height: CARD_H, background: meshBackground(theme, index), color: ink }}
+        style={{ width: CARD_W, height: CARD_H, background: meshBackground(theme, themeIndex), color: ink }}
       >
         {/* drifting glows */}
         <GlowBlob color={theme.blobs[0]} size={320} className="drift" style={{ left: -120, top: 140, opacity: 0.8 }} />
