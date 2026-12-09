@@ -46,8 +46,6 @@ export function config() {
     year: num("WRAP_YEAR", new Date().getUTCFullYear(), 2006, 2100),
     /** Hard cap on posts fetched per wrap. Every post read is billed. */
     maxPosts: Math.round(num("MAX_POSTS_PER_USER", 500, 5, 3200)),
-    dailyBudgetMicros: Math.round(num("DAILY_BUDGET_USD", 25, 0, 100_000) * 1_000_000),
-    monthlyBudgetMicros: Math.round(num("MONTHLY_BUDGET_USD", 300, 0, 1_000_000) * 1_000_000),
     perUserDailyGenerations: Math.round(num("PER_USER_DAILY_GENERATIONS", 2, 1, 50)),
     /** What to do if X does not return `connection_status`: "block" (safe default) or "honor". */
     followFallback: read("FOLLOW_GATE_FALLBACK") === "honor" ? ("honor" as const) : ("block" as const),
@@ -55,8 +53,6 @@ export function config() {
     /** "lite": wrap from the profile only (no paid post reads). "full": the 8-card post-based wrap. */
     wrapMode: read("WRAP_MODE") === "lite" ? ("lite" as const) : ("full" as const),
     /** Pay-per-use rates in micro-dollars. Check https://docs.x.com/x-api/getting-started/pricing */
-    pricePostMicros: Math.round(num("X_PRICE_POST_READ_USD", 0.005, 0, 1) * 1_000_000),
-    priceUserMicros: Math.round(num("X_PRICE_USER_READ_USD", 0.01, 0, 1) * 1_000_000),
     isProd: process.env.NODE_ENV === "production",
   };
 }

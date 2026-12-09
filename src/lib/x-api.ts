@@ -4,7 +4,7 @@ import type { ProfileLite } from "./session";
 import type { RawPost } from "./stats/types";
 
 // Thin X API v2 client. Every call here costs money under pay-per-use pricing,
-// so callers must reserve spend first. Tokens and post text are never logged.
+// so callers keep reads to a minimum. Tokens and post text are never logged.
 
 const API = "https://api.x.com/2";
 export const AUTHORIZE_URL = "https://x.com/i/oauth2/authorize";

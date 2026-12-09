@@ -27,27 +27,17 @@ export async function GET(req: Request) {
 
   const store = getStore();
   if (cfg.isProd && !store.durable) return redirectTo("/start?error=not_configured");
-  // One user read for /users/me. The follow check reserves its own spend.
-  if (!(await store.reserveSpend(cfg.priceUserMicros, cfg.dailyBudgetMicros, cfg.monthlyBudgetMicros))) {
-    return redirectTo("/start?error=capacity");
-  }
-
   let token: string;
   let expiresAt: number;
   try {
     ({ token, expiresAt } = await exchangeCode({ ...cfg, callbackUrl: await oauthCallbackUrl() }, code, pending.v));
   } catch {
-    await store.refundSpend(cfg.priceUserMicros);
     return redirectTo("/start?error=oauth");
   }
 
   try {
     const me = await getMe(token);
     const follow = await resolveFollow(token, me.id, me.username);
-    if (follow === "capacity") {
-      await revokeToken(cfg, token);
-      return redirectTo("/start?error=capacity");
-    }
     await writeSession({ v: 1, uid: me.id, p: me, tok: token, exp: expiresAt, f: follow, fAt: Date.now(), iat: Date.now() });
     return redirectTo(follow === "no" ? "/start?status=not_following" : "/wrap");
   } catch (err) {

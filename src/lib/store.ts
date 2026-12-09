@@ -1,7 +1,7 @@
 import "server-only";
 import { cfEnv } from "./config";
 
-// Persistence for derived stats, follow checks, rate limits and the spend guard.
+// Persistence for derived stats, follow checks, and rate limits.
 // Production uses Cloudflare D1. Without a DB binding (unit tests, plain `next start`)
 // an in-memory store is used, which is fine for demo mode but must never take real
 // traffic: the API refuses paid calls when `store.durable` is false in production.
@@ -15,16 +15,9 @@ export interface Store {
   deleteUser(key: string): Promise<void>;
   /** Fixed-window counter. Returns the count after this hit. */
   hit(bucket: string, windowSeconds: number): Promise<number>;
-  /** Atomically reserves spend against daily and monthly budgets. false = over budget. */
-  reserveSpend(micros: number, dailyLimit: number, monthlyLimit: number): Promise<boolean>;
-  refundSpend(micros: number): Promise<void>;
 }
 
 const now = () => Math.floor(Date.now() / 1000);
-const periods = (d = new Date()) => {
-  const iso = d.toISOString();
-  return { day: `d:${iso.slice(0, 10)}`, month: `m:${iso.slice(0, 7)}` };
-};
 
 class D1Store implements Store {
   durable = true;
@@ -78,43 +71,12 @@ class D1Store implements Store {
     return row?.count ?? 1;
   }
 
-  async reserveSpend(micros: number, dailyLimit: number, monthlyLimit: number) {
-    const { day, month } = periods();
-    await this.db.batch([
-      this.db.prepare("INSERT INTO spend (period, micros) VALUES (?, 0) ON CONFLICT(period) DO NOTHING").bind(day),
-      this.db.prepare("INSERT INTO spend (period, micros) VALUES (?, 0) ON CONFLICT(period) DO NOTHING").bind(month),
-    ]);
-    const d = await this.db
-      .prepare("UPDATE spend SET micros = micros + ? WHERE period = ? AND micros + ? <= ?")
-      .bind(micros, day, micros, dailyLimit)
-      .run();
-    if (!d.meta.changes) return false;
-    const m = await this.db
-      .prepare("UPDATE spend SET micros = micros + ? WHERE period = ? AND micros + ? <= ?")
-      .bind(micros, month, micros, monthlyLimit)
-      .run();
-    if (!m.meta.changes) {
-      await this.db.prepare("UPDATE spend SET micros = MAX(0, micros - ?) WHERE period = ?").bind(micros, day).run();
-      return false;
-    }
-    return true;
-  }
-
-  async refundSpend(micros: number) {
-    if (micros <= 0) return;
-    const { day, month } = periods();
-    await this.db.batch([
-      this.db.prepare("UPDATE spend SET micros = MAX(0, micros - ?) WHERE period = ?").bind(micros, day),
-      this.db.prepare("UPDATE spend SET micros = MAX(0, micros - ?) WHERE period = ?").bind(micros, month),
-    ]);
-  }
 }
 
 export class MemoryStore implements Store {
   durable = false;
   private kv = new Map<string, { v: string; exp: number }>();
   private counters = new Map<string, number>();
-  private spend = new Map<string, number>();
 
   private get(key: string) {
     const e = this.kv.get(key);
@@ -146,20 +108,6 @@ export class MemoryStore implements Store {
     const c = (this.counters.get(k) ?? 0) + 1;
     this.counters.set(k, c);
     return c;
-  }
-  async reserveSpend(micros: number, dailyLimit: number, monthlyLimit: number) {
-    const { day, month } = periods();
-    const d = this.spend.get(day) ?? 0;
-    const m = this.spend.get(month) ?? 0;
-    if (d + micros > dailyLimit || m + micros > monthlyLimit) return false;
-    this.spend.set(day, d + micros);
-    this.spend.set(month, m + micros);
-    return true;
-  }
-  async refundSpend(micros: number) {
-    const { day, month } = periods();
-    this.spend.set(day, Math.max(0, (this.spend.get(day) ?? 0) - micros));
-    this.spend.set(month, Math.max(0, (this.spend.get(month) ?? 0) - micros));
   }
 }
 

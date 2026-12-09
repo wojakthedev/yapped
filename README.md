@@ -47,12 +47,11 @@ Requests for the same resource within a 24h UTC window are deduplicated (not bil
 Built-in controls:
 
 - `MAX_POSTS_PER_USER` (default **500**) hard cap on posts read per wrap. Card footers say "Latest 500 posts · … · partial year" when capped.
-- `DAILY_BUDGET_USD` (default **$25**) and `MONTHLY_BUDGET_USD` (default **$300**). Before any paid call the server atomically reserves the worst case in D1, then refunds what wasn't used. When a budget is reached, new wraps are refused with a friendly "come back tomorrow" (the demo keeps working).
 - `PER_USER_DAILY_GENERATIONS` (default 2) per X account per day, plus per-IP and per-user rate limits on every route.
 - In production the site **fails closed**: no D1 binding → no paid calls.
-- Also set a **spending limit in the X Developer Console** as a second line of defence.
+- There is no budget inside the app. Set a **spending limit in the X Developer Console**: that is the only cap on what X can charge. If X refuses a call (402), users see "X is busy right now".
 
-With the defaults, $25/day covers roughly 10 maximum-size wraps or about 25 typical ones. Raise the budgets once you've seen real traffic, or lower `MAX_POSTS_PER_USER` (e.g. 200 → ≈ $1 per wrap) to serve more people.
+Lower `MAX_POSTS_PER_USER` (e.g. 200 → ≈ $1 per wrap) to make full wraps cheaper.
 
 ## Setup
 

@@ -26,7 +26,7 @@ export default function TermsPage() {
       <p>The images you download are yours to share. They include your public profile details and the text of your top posts, so check them before you post them anywhere.</p>
 
       <h2>Availability</h2>
-      <p>The site depends on the X API, which costs money per request. To keep it free we cap how many wraps can be made each day, so you may be asked to come back later. We can change or stop the service at any time.</p>
+      <p>The site depends on the X API. If X is unavailable or limits our access, you may be asked to come back later. We can change or stop the service at any time.</p>
 
       <h2>No warranty</h2>
       <p>Yapped is provided as is, without warranties of any kind. To the extent the law allows, we aren&apos;t liable for any loss from using it.</p>

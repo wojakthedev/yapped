@@ -20,8 +20,6 @@
     "OWNER_X_USERNAME": "WojakTheDev",
     "WRAP_YEAR": "2026",
     "MAX_POSTS_PER_USER": "500",
-    "DAILY_BUDGET_USD": "25",
-    "MONTHLY_BUDGET_USD": "300",
     "PER_USER_DAILY_GENERATIONS": "2",
     "FOLLOW_GATE_FALLBACK": "block",
     "INCLUDE_REPOSTS": "true",

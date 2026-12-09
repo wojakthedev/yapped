@@ -16,7 +16,7 @@ const ERROR_TEXT: Record<GateError, string> = {
   state: "That sign in link expired or was opened twice. Please connect again.",
   rate_limited: "Lots of people are yapping right now. Give it a minute and try again.",
   not_configured: "Sign in with X isn't switched on for this site yet. You can still try the demo.",
-  capacity: "We've hit today's limit for new wraps. Please come back tomorrow, or try the demo.",
+  capacity: "X isn't letting us read accounts right now. Please try again a bit later, or try the demo.",
   oauth: "X didn't accept that sign in. Please connect again.",
   x_error: "X had a hiccup on their side. Please try again in a moment.",
   reconnect: "Your X connection expired. Please connect again.",

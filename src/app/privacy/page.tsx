@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           <strong>Follow cookie: 1 year.</strong> A plain cookie (<code>yp_follow=1</code>) that remembers you passed the &ldquo;Follow to unlock&rdquo; screen, so it doesn&apos;t show again. It holds nothing else. The &ldquo;follow me&rdquo; card stores when you closed it in your browser&apos;s local storage.
         </li>
         <li>
-          <strong>Abuse protection: about an hour.</strong> Rate limit counters keyed by a one-way hash of your IP address or account id, which expire within the hour. We also keep a running total of what the site spends on the X API, with nothing about you in it.
+          <strong>Abuse protection: about an hour.</strong> Rate limit counters keyed by a one-way hash of your IP address or account id, which expire within the hour.
         </li>
       </ul>
       <p>Stored records are keyed by a one-way keyed hash of your X user id, not the id itself. We don&apos;t sell or share any of it, and there are no third-party trackers or analytics on the site.</p>

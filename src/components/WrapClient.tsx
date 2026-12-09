@@ -14,7 +14,7 @@ type ErrorCode = "reconnect" | "capacity" | "rate_limited" | "x_rate_limited" | 
 
 const MESSAGES: Record<ErrorCode, { title: string; body: string; action: "reconnect" | "retry" | "demo" }> = {
   reconnect: { title: "Your session timed out", body: "For your privacy we only keep X access for a short time. Reconnect to finish your wrap.", action: "reconnect" },
-  capacity: { title: "We're at capacity today", body: "Every wrap costs us real API credits, so there's a daily cap. Come back tomorrow, or peek at the demo.", action: "demo" },
+  capacity: { title: "X is busy right now", body: "X isn't letting us read your account at the moment. Try again a bit later, or peek at the demo.", action: "demo" },
   rate_limited: { title: "Slow down, speedrunner", body: "Too many tries in a short time. Give it a few minutes.", action: "retry" },
   x_rate_limited: { title: "X is catching its breath", body: "X's API asked us to slow down. Try again in a few minutes.", action: "retry" },
   x_error: { title: "X didn't answer", body: "Something went wrong talking to X. It's not you. Try again?", action: "retry" },

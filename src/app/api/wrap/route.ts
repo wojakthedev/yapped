@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   if (!session.tok) return json({ error: "reconnect" }, 401);
   if (cfg.isProd && !store.durable) return json({ error: "not_configured" }, 503);
 
-  // Lite mode: the profile we already read at sign-in is all we need, so no post reads and no spend.
+  // Lite mode: the profile we already read at sign-in is all we need, so no post reads.
   if (cfg.wrapMode === "lite") {
     const stats = computeLite({ profile: session.p, year: cfg.year, avatarUrl: avatarPath(session.p.profile_image_url) });
     await store.putStats(key, JSON.stringify(stats), STATS_TTL_S);
@@ -64,20 +64,12 @@ export async function POST(req: Request) {
   }
   const timezone = safeTimezone(typeof body.timezone === "string" ? body.timezone : "UTC");
 
-  // Reserve the worst case up front; refund what we didn't use.
-  const reserved = cfg.maxPosts * cfg.pricePostMicros;
-  if (!(await store.reserveSpend(reserved, cfg.dailyBudgetMicros, cfg.monthlyBudgetMicros))) {
-    return json({ error: "capacity" }, 503);
-  }
-
-  let fetched = 0;
   try {
     const { posts, capped } = await fetchYearPosts(session.tok, session.uid, {
       year: cfg.year,
       cap: cfg.maxPosts,
       includeReposts: cfg.includeReposts,
     });
-    fetched = posts.length;
     const stats = computeStats({
       profile: session.p,
       posts,
@@ -104,7 +96,5 @@ export async function POST(req: Request) {
     }
     console.warn("[wrap] generation failed");
     return json({ error: "x_error" }, 502);
-  } finally {
-    await store.refundSpend(Math.max(0, reserved - fetched * cfg.pricePostMicros));
   }
 }

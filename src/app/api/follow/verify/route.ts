@@ -18,7 +18,6 @@ export async function POST(req: Request) {
 
   try {
     const result = await resolveFollow(session.tok, session.uid, session.p.username);
-    if (result === "capacity") return json({ error: "capacity" }, 503);
     await writeSession({ ...session, f: result, fAt: Date.now() });
     return json({ status: result });
   } catch (err) {

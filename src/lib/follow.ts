@@ -7,11 +7,11 @@ import { checkFollow } from "./x-api";
 
 const FOLLOW_CACHE_S = 30 * 24 * 60 * 60;
 
-export type FollowOutcome = FollowState | "capacity";
+export type FollowOutcome = FollowState;
 
 /**
  * Decides whether the user passes the follow gate. Runs the paid check at most once per
- * user (successes are cached for 30 days), and only after reserving spend.
+ * user (successes are cached for 30 days).
  */
 export async function resolveFollow(token: string, uid: string, username: string): Promise<FollowOutcome> {
   const cfg = config();
@@ -20,8 +20,6 @@ export async function resolveFollow(token: string, uid: string, username: string
   const store = getStore();
   const key = await userKey(uid, sessionSecret());
   if (await store.getFollowOk(key)) return "ok";
-
-  if (!(await store.reserveSpend(cfg.priceUserMicros, cfg.dailyBudgetMicros, cfg.monthlyBudgetMicros))) return "capacity";
 
   const result = await checkFollow(token, cfg.ownerUsername);
   if (result === "following") {
