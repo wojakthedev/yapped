@@ -70,7 +70,7 @@ export function CardFrame({ stats, theme, index, total, active, still, children,
         <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-[22px]">
           <div className="flex items-center gap-1.5">
             <Mark size={17} />
-            <span className="font-display text-[12px] font-extrabold tracking-[-0.03em]">yapped</span>
+            <span className="font-display text-[12px] font-extrabold tracking-[-0.03em]">yapped.site</span>
             <span className="font-mono text-[10px] opacity-70">{stats.year}</span>
           </div>
           <span className="max-w-[160px] truncate font-mono text-[10px] opacity-80">@{stats.profile.username}</span>

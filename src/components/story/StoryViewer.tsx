@@ -85,7 +85,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
     try {
       return new URL(siteUrl).host;
     } catch {
-      return "yapped";
+      return "yapped.site";
     }
   }, [siteUrl]);
   const nightOwl = stats.rhythm.id === "night-owl";
@@ -392,7 +392,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
             <div className="mt-2 flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2 rounded-full py-1 pr-2" aria-label="Yapped home">
                 <Mark size={26} />
-                <span className="font-display text-[15px] font-extrabold tracking-[-0.03em]">yapped</span>
+                <span className="font-display text-[15px] font-extrabold tracking-[-0.03em]">yapped.site</span>
                 {demo && <span className="rounded-full bg-[#ffd23f] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">Demo</span>}
               </Link>
               <div className="flex items-center gap-1">

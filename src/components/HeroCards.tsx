@@ -38,7 +38,7 @@ export function HeroCards({ year }: { year: number }) {
             whileHover={reduced ? undefined : { y: f.y - 14, rotate: f.rotate * 0.6, transition: { type: "spring", stiffness: 300, damping: 20 } }}
           >
             <div style={{ width: CARD_W, height: CARD_H, transform: `scale(${scale})`, transformOrigin: "top left" }}>
-              <Component stats={stats} theme={themeForCard(f.card, "mixed", { nightOwl: true })} index={f.card} total={CARDS.length} active={active} still={false} siteHost="yapped" />
+              <Component stats={stats} theme={themeForCard(f.card, "mixed", { nightOwl: true })} index={f.card} total={CARDS.length} active={active} still={false} siteHost="yapped.site" />
             </div>
           </motion.div>
         );

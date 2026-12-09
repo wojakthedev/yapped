@@ -37,7 +37,7 @@ export function Wordmark({ className = "", size = 28, color = "currentColor" }: 
     <span className={`inline-flex items-center gap-2 ${className}`} style={{ color }}>
       <Mark size={size * 1.15} />
       <span className="font-display font-extrabold lowercase tracking-[-0.04em]" style={{ fontSize: size, lineHeight: 1 }}>
-        yapped
+        yapped.site
       </span>
     </span>
   );
