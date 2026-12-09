@@ -158,7 +158,8 @@ export function rhythmFor(hour: number | null): { id: RhythmId; label: string } 
 
 const metric = (p: RawPost, k: keyof NonNullable<RawPost["public_metrics"]>) => p.public_metrics?.[k] ?? 0;
 
-function toTopPost(p: RawPost, username: string, views: number | null): TopPost {
+function toTopPost(p: RawPost, username: string): TopPost {
+  const views = p.public_metrics?.impression_count;
   return {
     id: p.id,
     text: displayText(p.text).slice(0, 400),
@@ -167,7 +168,7 @@ function toTopPost(p: RawPost, username: string, views: number | null): TopPost 
     reposts: metric(p, "retweet_count"),
     replies: metric(p, "reply_count"),
     quotes: metric(p, "quote_count"),
-    views,
+    views: typeof views === "number" ? views : null,
     url: `https://x.com/${username}/status/${p.id}`,
   };
 }
@@ -179,15 +180,15 @@ function funFactFor(s: {
   activeDays: number;
   replies: number;
   views: number;
-  viewsCounted: number;
+  posts: number;
   dayOfYear: number;
 }): string {
   if (s.words >= 1500) {
     const pages = Math.max(1, Math.round(s.words / 275));
     return `You typed about ${fmt(s.words)} words this year. That's roughly a ${pages}-page book.`;
   }
-  if (s.views >= 10_000 && s.viewsCounted > 0) {
-    return `Your posts with view counts were seen ${fmt(s.views)} times. That's ${fmt(s.views / s.viewsCounted)} views per measured post on average.`;
+  if (s.views >= 10_000 && s.posts > 0) {
+    return `Your posts were seen ${fmt(s.views)} times. That's ${fmt(s.views / s.posts)} views per post on average.`;
   }
   if (s.activeDays > 0) {
     return `You showed up on ${s.activeDays} of the ${s.dayOfYear} days so far this year.`;
@@ -200,15 +201,10 @@ function funFactFor(s: {
 
 export function computeStats(input: ComputeInput): WrapStats {
   const { profile, year, cap, capped, repostsIncluded } = input;
-  const source = input.source ?? "api";
   const timezone = safeTimezone(input.timezone);
   const now = input.now ?? new Date();
   const username = profile.username;
   const selfLower = username.toLowerCase();
-  const viewsFor = (post: RawPost) => {
-    const views = post.public_metrics?.impression_count;
-    return source === "api" && typeof views === "number" && Number.isSafeInteger(views) && views >= 0 ? views : null;
-  };
 
   const months = new Array<number>(12).fill(0);
   const hours = new Array<number>(24).fill(0);
@@ -219,12 +215,11 @@ export function computeStats(input: ComputeInput): WrapStats {
   const mentionMap = new Map<string, { display: string; count: number }>();
 
   let originals = 0, replies = 0, selfReplies = 0, quotes = 0, reposts = 0;
-  let likes = 0, views = 0, repostsReceived = 0, repliesReceived = 0;
+  let likes = 0, views = 0, viewsCounted = 0, repostsReceived = 0, repliesReceived = 0;
   let words = 0, mediaOriginals = 0, hashtagsUsed = 0;
   let nightPosts = 0, morningPosts = 0;
   let from: string | null = null, to: string | null = null;
   const authoredPosts: RawPost[] = [];
-  const viewedPosts: { post: RawPost; views: number }[] = [];
   const seen = new Set<string>();
 
   for (const post of input.posts) {
@@ -269,10 +264,10 @@ export function computeStats(input: ComputeInput): WrapStats {
     likes += metric(post, "like_count");
     repostsReceived += metric(post, "retweet_count");
     repliesReceived += metric(post, "reply_count");
-    const v = viewsFor(post);
-    if (v !== null) {
+    const v = post.public_metrics?.impression_count;
+    if (typeof v === "number") {
       views += v;
-      viewedPosts.push({ post, views: v });
+      viewsCounted += 1;
     }
 
     words += countWords(post.text);
@@ -312,16 +307,10 @@ export function computeStats(input: ComputeInput): WrapStats {
   const ranked = [...pool].sort(
     (a, b) =>
       metric(b, "like_count") - metric(a, "like_count") ||
-      (viewsFor(b) ?? 0) - (viewsFor(a) ?? 0),
+      (b.public_metrics?.impression_count ?? 0) - (a.public_metrics?.impression_count ?? 0),
   );
-  const topPostFor = (post: RawPost) => toTopPost(post, username, viewsFor(post));
-  const topPost = ranked[0] ? topPostFor(ranked[0]) : null;
-  const runnersUp = ranked.slice(1, 4).map(topPostFor);
-  const mostViewed = viewedPosts
-    .sort((a, b) => b.views - a.views || b.post.created_at.localeCompare(a.post.created_at))
-    .slice(0, 10)
-    .map(({ post, views }) => toTopPost(post, username, views));
-  const viewsCounted = viewedPosts.length;
+  const topPost = ranked[0] ? toTopPost(ranked[0], username) : null;
+  const runnersUp = ranked.slice(1, 4).map((p) => toTopPost(p, username));
 
   // Words: prefer words used at least twice, unless the year was very quiet.
   let wordsTop = topCounted(wordMap, 30, 2);
@@ -384,11 +373,10 @@ export function computeStats(input: ComputeInput): WrapStats {
     words: wordsTop,
     hashtags: topCounted(tagMap, 10),
     mentions: topCounted(mentionMap, 5),
-    mostLiked: ranked.slice(0, 10).map(topPostFor),
-    ...(source === "api" ? { mostViewed } : {}),
+    mostLiked: ranked.slice(0, 10).map((p) => toTopPost(p, username)),
     circle: topCounted(mentionMap, 10),
-    source,
+    source: input.source ?? "api",
     personality,
-    funFact: funFactFor({ words, activeDays, replies, views, viewsCounted, dayOfYear }),
+    funFact: funFactFor({ words, activeDays, replies, views, posts, dayOfYear }),
   };
 }

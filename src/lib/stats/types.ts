@@ -150,8 +150,6 @@ export interface WrapStats {
   mentions: Counted[];
   /** Top 10 authored posts by likes (optional: older cached wraps lack it). */
   mostLiked?: TopPost[];
-  /** Top 10 authored posts with measured X API impressions. Omitted for archive wraps. */
-  mostViewed?: TopPost[];
   /** Top 10 people you mentioned or replied to most. */
   circle?: Counted[];
   /** Where the posts came from: the X API, or the user's own archive read in their browser. */

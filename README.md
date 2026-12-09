@@ -1,6 +1,6 @@
 # Yapped · your year on X, wrapped
 
-A Spotify Wrapped / YouTube Recap style story for X accounts. Visitors follow **@WojakTheDev**, sign in with X (read-only), and get up to 10 full-screen story cards about their posting year, including their most liked and most viewed posts, busiest month, posting rhythm, vocabulary, circle, personality and summary. Download individual cards as 1080×1920 PNGs or the full story as a zip.
+A Spotify Wrapped / YouTube Recap style story for X accounts. Visitors follow **@WojakTheDev**, sign in with X (read-only), and get 8 full-screen story cards about their own posting year: totals, busiest month, peak posting hour, top post, most-used words, posting personality and a summary card. Every card downloads as a 1080×1920 PNG (or all 8 as a zip).
 
 - **Stack:** Next.js 15 (App Router, TypeScript strict) · Tailwind v4 · Motion · OpenNext on Cloudflare Workers · Cloudflare D1
 - **Demo without X:** open `/wrap?demo=1` (seeded mock data, no API calls)
@@ -29,8 +29,6 @@ A Spotify Wrapped / YouTube Recap style story for X accounts. Visitors follow **
 **Follow check:** one `GET /2/users/by/username/WojakTheDev?user.fields=connection_status` with the visitor's token. If `connection_status` contains `following` they pass. A pass is remembered for 30 days (keyed by an HMAC of the user id). If X refuses to answer (400/403), `FOLLOW_GATE_FALLBACK` decides: `block` (default) or `honor`. The owner account always passes.
 
 **Stats** (`src/lib/stats/compute.ts`) are computed in the visitor's own timezone (sent by the browser, validated with `Intl`). Personality is a small rules engine (`src/lib/stats/personality.ts`) that scores 10 archetypes against honest thresholds; fewer than 15 posts → *Silent Observer*, nothing strong → *Main Character*. There is no percentile ("top x% of posters") because we can't compute one honestly; a computed fun fact is shown instead.
-
-Connected accounts get the full story by default in both Cloudflare configs. The most-viewed card ranks the signed-in user's posts by `public_metrics.impression_count` from the official X API. The archive flow runs in the browser and leaves out this card because X archives have no view counts. Visitors with a previous Lite wrap may need to reconnect because Yapped already revoked their token after generating it.
 
 ## X API costs (read this first)
 
@@ -133,7 +131,7 @@ On Windows PowerShell use `npx.cmd` / `npm.cmd` if script execution is blocked. 
 - CSRF: every state-changing route is `POST`/`DELETE` and requires a same-origin `Origin` header. Redirects only go to fixed internal paths.
 - CSP with per-request nonce (`strict-dynamic`), `frame-ancestors 'none'`, `object-src 'none'`, HSTS, nosniff, strict referrer and permissions policies (`src/middleware.ts`).
 - Tokens and post text are never logged; X errors are logged as path + status only. D1 rows are keyed by HMAC of the user id; rate-limit buckets by HMAC of IP/user id.
-- Raw posts are never stored. The cached wrap includes derived stats and the text and counts of ranked posts for 24h.
+- Raw posts are never stored. Only the computed stats (including the top post's and up to 3 runners-up texts) are cached for 24h.
 - The avatar proxy only fetches `https://pbs.twimg.com/profile_images/…` (or default images), ≤ 2 MB, `image/*`.
 
 ## Ads
@@ -145,7 +143,7 @@ On Windows PowerShell use `npx.cmd` / `npm.cmd` if script execution is blocked. 
 ```
 src/lib/stats/        compute.ts, personality.ts, stopwords.ts (EN, Urdu, Roman Urdu, Hindi), demo.ts, types.ts
 src/lib/              x-api.ts, session.ts, crypto.ts, store.ts (D1 + memory), follow.ts, http.ts, config.ts, themes.ts, copy.ts
-src/components/story/ kit.tsx (frame, motion helpers), cards.tsx (full story), StoryViewer.tsx
+src/components/story/ kit.tsx (frame, motion helpers), cards.tsx (8 cards), StoryViewer.tsx
 src/components/       decor.tsx (stickers, chips, bursts), Logo.tsx, FollowGate.tsx, LoadingScreen.tsx, HeroCards.tsx
 scripts/              gen-assets.mjs (icons + OG via satori/resvg), grain.py
 migrations/           D1 schema

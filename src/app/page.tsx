@@ -115,7 +115,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               </span>
             </h1>
             <p className="mt-12 max-w-[520px] text-[18px] leading-relaxed text-white/70 sm:text-[19px]">
-              Up to 10 story cards about your posting year, from your busiest month and 2 AM habit to your top post and the posting personality you can&apos;t deny.
+              Eight story cards about your posting year: your busiest month, your 2 AM habit, your top post and the posting personality you can&apos;t deny.
             </p>
             <Cta className="mt-8" />
             <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-medium text-white/65">
@@ -156,7 +156,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <Bubble size={16} shadow="#1d9bf0">
-                Up to 10 cards
+                8 cards
               </Bubble>
               <h2 className="mt-7 font-display text-[clamp(34px,5vw,60px)] font-black leading-[0.95] tracking-[-0.05em]">
                 What&apos;s in
@@ -197,7 +197,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             {[
               { chip: "1", color: "#1d9bf0", title: `Follow @${OWNER.username}`, body: "Yapped is free. All it asks is a follow for the person who built it." },
               { chip: "2", color: "#f91880", title: "Connect X", body: "Read-only sign in with X. Nothing is ever posted, liked or followed for you." },
-              { chip: "3", color: "#7856ff", title: "Get your cards", body: "Flip through your story, then download the PNGs and share them anywhere." },
+              { chip: "3", color: "#7856ff", title: "Get 8 cards", body: "Flip through your story, then download the PNGs and share them anywhere." },
             ].map((s, i) => (
               <div key={s.chip} className="relative rounded-[24px] border border-white/10 bg-[#0e0f12] p-6 pt-11">
                 <GlossyChip shape={i === 1 ? "tile" : "ball"} color={s.color} size={60} rotate={[-8, 6, -4][i]} className="absolute -top-7 left-6">

@@ -36,10 +36,8 @@ export async function POST(req: Request) {
   const cached = await store.getStats(key);
   if (cached) {
     const stats = JSON.parse(cached) as WrapStats;
-    const matchesMode = cfg.wrapMode === "lite"
-      ? Boolean(stats.lite)
-      : stats.source === "api" && Array.isArray(stats.mostViewed);
-    if (stats.year === cfg.year && matchesMode) return json({ stats, cached: true });
+    // Serve the cache only if it was built in the current mode (lite vs full).
+    if (Boolean(stats.lite) === (cfg.wrapMode === "lite")) return json({ stats, cached: true });
   }
 
   if (!session.tok) return json({ error: "reconnect" }, 401);
@@ -72,15 +70,14 @@ export async function POST(req: Request) {
     return json({ error: "capacity" }, 503);
   }
 
-  let postsRead = 0;
+  let fetched = 0;
   try {
     const { posts, capped } = await fetchYearPosts(session.tok, session.uid, {
       year: cfg.year,
       cap: cfg.maxPosts,
       includeReposts: cfg.includeReposts,
-      timezone,
-      onRead: (count) => { postsRead += count; },
     });
+    fetched = posts.length;
     const stats = computeStats({
       profile: session.p,
       posts,
@@ -90,7 +87,6 @@ export async function POST(req: Request) {
       capped,
       repostsIncluded: cfg.includeReposts,
       avatarUrl: avatarPath(session.p.profile_image_url),
-      source: "api",
     });
     await store.putStats(key, JSON.stringify(stats), STATS_TTL_S);
 
@@ -109,6 +105,6 @@ export async function POST(req: Request) {
     console.warn("[wrap] generation failed");
     return json({ error: "x_error" }, 502);
   } finally {
-    await store.refundSpend(Math.max(0, reserved - postsRead * cfg.pricePostMicros));
+    await store.refundSpend(Math.max(0, reserved - fetched * cfg.pricePostMicros));
   }
 }

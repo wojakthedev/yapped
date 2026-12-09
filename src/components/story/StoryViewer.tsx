@@ -14,7 +14,6 @@ import { LITE_CARDS } from "./liteCards";
 import { CARD_H, CARD_W, type CardProps } from "./kit";
 
 const DURATION_MS = 7000;
-const ARCHIVE_CARDS = FULL_CARDS.filter((card) => card.id !== "most-viewed");
 
 function useLocal<T extends string>(key: string, initial: T, allowed: readonly T[]): [T, (v: T) => void] {
   const [v, setV] = useState<T>(initial);
@@ -66,8 +65,7 @@ function XLogo({ size = 16 }: { size?: number }) {
 }
 
 export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUrl: string; demo: boolean }) {
-  const CARDS: readonly { id: string; title: string; Component: (p: CardProps) => ReactNode; themeIndex?: number }[] =
-    stats.lite ? LITE_CARDS : stats.source === "archive" ? ARCHIVE_CARDS : FULL_CARDS;
+  const CARDS = (stats.lite ? LITE_CARDS : FULL_CARDS) as readonly { id: string; title: string; Component: (p: CardProps) => ReactNode }[];
   const total = CARDS.length;
   const reduced = Boolean(useReducedMotion());
   const [index, setIndex] = useState(0);
@@ -91,11 +89,8 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
     }
   }, [siteUrl]);
   const nightOwl = stats.rhythm.id === "night-owl";
-  const styleAt = (i: number) => {
-    const themeIndex = CARDS[i].themeIndex ?? i;
-    return { theme: themeForCard(themeIndex, themeChoice, { nightOwl }), themeIndex };
-  };
-  const { theme, themeIndex } = styleAt(index);
+  const themeAt = useCallback((i: number) => themeForCard(i, themeChoice, { nightOwl }), [themeChoice, nightOwl]);
+  const theme = themeAt(index);
   const last = index === total - 1;
   const paused = userPaused || holding || sheet || hidden || exporting || reduced || last;
 
@@ -238,7 +233,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
         return zipBlobs(files);
       });
       downloadBlob(zip, `yapped-${stats.year}-${stats.profile.username.replace(/[^A-Za-z0-9_]/g, "")}.zip`);
-      setToast(`All ${total} cards saved`);
+      setToast("All 8 cards saved");
     } catch {
       setToast("Couldn't build the zip. Try again?");
     } finally {
@@ -343,7 +338,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
           <Icon d={I.download} size={18} /> {busy === "card" ? "Saving..." : "This card"}
         </button>
         <button onClick={downloadAll} disabled={!!busy} className="flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 text-[14px] font-semibold text-white transition hover:bg-white/10 disabled:opacity-60">
-          <Icon d={I.zip} size={18} /> {busy === "all" ? `Saving ${zipDone}/${total}…` : `All ${total} (.zip)`}
+          <Icon d={I.zip} size={18} /> {busy === "all" ? `Saving ${zipDone}/${total}…` : "All 8 (.zip)"}
         </button>
       </div>
       <p className="text-[12px] leading-snug text-white/60">
@@ -360,7 +355,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
           key={theme.id}
           aria-hidden
           className="absolute inset-[-10%]"
-          style={{ background: meshBackground(theme, themeIndex), filter: "blur(60px) saturate(1.2)" }}
+          style={{ background: meshBackground(theme, index), filter: "blur(60px) saturate(1.2)" }}
           initial={{ opacity: 0 }}
           animate={{ opacity: theme.dark ? 0.55 : 0.42 }}
           exit={{ opacity: 0 }}
@@ -444,7 +439,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
                       exit={reduced ? { opacity: 0 } : { opacity: 0, x: -dir * 60 * scale }}
                       transition={{ duration: reduced ? 0.15 : 0.35, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <Card {...cardProps} theme={theme} themeIndex={themeIndex} index={index} active={true} still={false} />
+                      <Card {...cardProps} theme={theme} index={index} active={true} still={false} />
                     </motion.div>
                   </AnimatePresence>
                   {(userPaused || holding) && !last && (
@@ -560,7 +555,7 @@ export function StoryViewer({ stats, siteUrl, demo }: { stats: WrapStats; siteUr
         <ExportPortal>
           {CARDS.map(({ id, Component }, i) => (
             <div key={id} ref={(el) => void (exportRefs.current[i] = el)} style={{ width: CARD_W, height: CARD_H }}>
-              <Component {...cardProps} {...styleAt(i)} index={i} active still />
+              <Component {...cardProps} theme={themeAt(i)} index={i} active still />
             </div>
           ))}
         </ExportPortal>

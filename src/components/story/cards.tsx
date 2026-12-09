@@ -708,16 +708,12 @@ export function SummaryCard(p: CardProps) {
   );
 }
 
-// ------------------------------------------------------------------ Ranked posts (top 10)
+// ------------------------------------------------------------------ Most liked (top 10)
 
-function RankedPostsCard({ posts, metric, ...p }: CardProps & { posts: TopPost[]; metric: "likes" | "views" }) {
+export function MostLikedCard(p: CardProps) {
   const { stats, theme } = p;
-  const [top, ...rest] = posts.flatMap((post) => {
-    const count = post[metric];
-    return count === null ? [] : [{ post, count }];
-  });
-  const isViews = metric === "views";
-  const partialViews = isViews && stats.totals.viewsCounted < stats.totals.posts - stats.totals.reposts;
+  const list = stats.mostLiked && stats.mostLiked.length > 0 ? stats.mostLiked : stats.topPost ? [stats.topPost, ...stats.runnersUp] : [];
+  const [top, ...rest] = list;
   const dark = Boolean(theme.dark);
   return (
     <CardFrame {...p}>
@@ -727,7 +723,7 @@ function RankedPostsCard({ posts, metric, ...p }: CardProps & { posts: TopPost[]
           <Bubble dark={theme.dark} shadow={theme.accent} size={22}>
             Your most
             <br />
-            {isViews ? "viewed posts" : "liked posts"}
+            liked posts
           </Bubble>
         </Pop>
       </div>
@@ -737,12 +733,12 @@ function RankedPostsCard({ posts, metric, ...p }: CardProps & { posts: TopPost[]
           <Pop delay={0.15} rotate={-1.2} className="absolute left-[18px] right-[18px] top-[132px]">
             <div className="relative rounded-[20px] border-[2.5px] border-ink bg-white px-4 pb-3 pt-3.5 text-ink" style={{ boxShadow: `5px 5px 0 ${dark ? theme.accent : INK}` }}>
               <div className="flex items-end gap-2">
-                <Glyph name={isViews ? "eye" : "heart"} size={30} color={isViews ? theme.accent2 : "#ff2e58"} />
-                <CountUp value={top.count} format={isViews ? (n) => compact(Math.round(n)) : undefined} className="font-condensed text-[44px] leading-[0.9]" />
-                <span className="mb-1 font-mono text-[9px] uppercase tracking-[0.08em]">{metric} · {postDate(top.post.createdAt)}</span>
+                <Glyph name="heart" size={30} color="#ff2e58" />
+                <CountUp value={top.likes} className="font-condensed text-[44px] leading-[0.9]" />
+                <span className="mb-1 font-mono text-[9px] uppercase tracking-[0.08em]">likes · {postDate(top.createdAt)}</span>
               </div>
               <p className="mt-1.5 line-clamp-3 break-words font-body text-[13.5px] font-semibold leading-[1.3]" dir="auto">
-                {top.post.text || "(media post)"}
+                {top.text || "(media post)"}
               </p>
             </div>
           </Pop>
@@ -751,29 +747,16 @@ function RankedPostsCard({ posts, metric, ...p }: CardProps & { posts: TopPost[]
               #1
             </Burst>
           </Pop>
-          {partialViews && (
-            <Pop delay={0.5} className="absolute inset-x-[18px] top-[267px]">
-              <Caption dark={dark} className="!py-1 !text-[11px]">Among posts with view counts</Caption>
-            </Pop>
-          )}
 
           <div className="absolute inset-x-[18px] top-[300px]">
-            {rest.slice(0, 9).map(({ post, count }, i) => (
-              <Pop key={post.id} delay={0.55 + i * 0.06} from="left">
+            {rest.slice(0, 9).map((r, i) => (
+              <Pop key={r.id} delay={0.55 + i * 0.06} from="left">
                 <div className={`mb-[4px] flex h-[27px] items-center gap-2 rounded-[10px] px-2 ${dark ? "bg-white/10" : "bg-white/75"}`} style={{ border: dark ? "1px solid #ffffff2a" : `1.5px solid ${INK}` }}>
                   <span className="w-[16px] shrink-0 text-center font-mono text-[9.5px] font-bold opacity-70">{String(i + 2).padStart(2, "0")}</span>
                   <span className="min-w-0 flex-1 truncate font-body text-[11.5px] font-semibold" dir="auto">
-                    {post.text || "(media post)"}
+                    {r.text || "(media post)"}
                   </span>
-                  {isViews ? (
-                    <span className="flex shrink-0 items-center gap-1 font-mono text-[10.5px] font-bold">
-                      <Glyph name="eye" size={14} color={theme.ink} />
-                      <span aria-hidden>{compact(count)}</span>
-                      <span className="sr-only">{fmt(count)} views</span>
-                    </span>
-                  ) : (
-                    <span className="shrink-0 font-mono text-[10.5px] font-bold">♥ {compact(count)}</span>
-                  )}
+                  <span className="shrink-0 font-mono text-[10.5px] font-bold">♥ {compact(r.likes)}</span>
                 </div>
               </Pop>
             ))}
@@ -781,22 +764,12 @@ function RankedPostsCard({ posts, metric, ...p }: CardProps & { posts: TopPost[]
         </>
       ) : (
         <Pop delay={0.2} className="absolute inset-x-8 top-[260px]">
-          <Caption>{isViews && stats.topPost ? "X didn’t return view counts for these posts." : c.topPostEmpty}</Caption>
+          <Caption>{c.topPostEmpty}</Caption>
         </Pop>
       )}
-      {!isViews && <span className="sr-only">{c.topPost}</span>}
+      <span className="sr-only">{c.topPost}</span>
     </CardFrame>
   );
-}
-
-export function MostLikedCard(p: CardProps) {
-  const { mostLiked, topPost, runnersUp } = p.stats;
-  const posts = mostLiked && mostLiked.length > 0 ? mostLiked : topPost ? [topPost, ...runnersUp] : [];
-  return <RankedPostsCard {...p} posts={posts} metric="likes" />;
-}
-
-export function MostViewedCard(p: CardProps) {
-  return <RankedPostsCard {...p} posts={p.stats.mostViewed ?? []} metric="views" />;
 }
 
 // ------------------------------------------------------------------ Circle (top 10 people)
@@ -873,6 +846,5 @@ export const CARDS = [
   { id: "vocabulary", title: "Vocabulary", Component: WordsCard },
   { id: "circle", title: "Your circle", Component: InnerCircleCard },
   { id: "personality", title: "Personality", Component: PersonalityCard },
-  { id: "most-viewed", title: "Most viewed posts", Component: MostViewedCard, themeIndex: 9 },
-  { id: "summary", title: "Summary", Component: SummaryCard, themeIndex: 8 },
+  { id: "summary", title: "Summary", Component: SummaryCard },
 ] as const;

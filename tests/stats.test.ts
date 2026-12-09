@@ -107,36 +107,6 @@ describe("computeStats", () => {
     expect(s.totals.posts).toBe(1);
   });
 
-  it("ranks own posts by measured impressions, independently of likes", () => {
-    const popular = post("2026-06-01T09:00:00Z", { public_metrics: { like_count: 90, impression_count: 30 } });
-    const reply = post("2026-06-01T10:00:00Z", {
-      referenced_tweets: [{ type: "replied_to", id: "original" }],
-      public_metrics: { like_count: 5, impression_count: 100 },
-    });
-    const repost = post("2026-06-01T11:00:00Z", {
-      referenced_tweets: [{ type: "retweeted", id: "original" }],
-      public_metrics: { impression_count: 9999 },
-    });
-    const unmeasured = post("2026-06-01T12:00:00Z", { public_metrics: { like_count: 40 } });
-    const zero = post("2026-06-01T13:00:00Z", { public_metrics: { impression_count: 0 } });
-    const previousYear = post("2025-12-31T13:00:00Z", { public_metrics: { impression_count: 1000 } });
-    const stats = computeStats({ ...base, posts: [popular, reply, repost, unmeasured, zero, previousYear, reply] });
-
-    expect(stats.mostLiked?.[0].id).toBe(popular.id);
-    expect(stats.mostViewed?.map(({ id, views }) => [id, views])).toEqual([[reply.id, 100], [popular.id, 30], [zero.id, 0]]);
-    expect(stats.totals).toMatchObject({ views: 130, viewsCounted: 3 });
-  });
-
-  it("leaves views unavailable when X did not report them or posts come from an archive", () => {
-    const p = post("2026-06-01T09:00:00Z", { public_metrics: { impression_count: -1 } });
-    expect(computeStats({ ...base, posts: [p] }).mostViewed).toEqual([]);
-
-    const archive = computeStats({ ...base, source: "archive", posts: [{ ...p, public_metrics: { impression_count: 50 } }] });
-    expect(archive.mostViewed).toBeUndefined();
-    expect(archive.topPost?.views).toBeNull();
-    expect(archive.totals).toMatchObject({ views: 0, viewsCounted: 0 });
-  });
-
   it("never reports a percentile it cannot compute", () => {
     const s = demoStats();
     expect(s.funFact).not.toMatch(/top \d+%/i);
@@ -150,8 +120,6 @@ describe("demo data", () => {
     expect(s.totals.posts).toBeGreaterThan(300);
     expect(s.busiestMonth?.index).toBe(9);
     expect(s.topPost?.likes).toBe(4812);
-    expect(s.mostViewed?.[0].views).toBe(612_408);
-    expect(s.mostViewed).toHaveLength(10);
     expect(s.words.length).toBeGreaterThanOrEqual(10);
     expect(s.hashtags.length).toBeGreaterThan(0);
     expect(s.mentions.length).toBeGreaterThanOrEqual(3);

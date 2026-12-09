@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacy", description: "What Yapped 
 export default function PrivacyPage() {
   const cfg = config();
   return (
-    <LegalPage title="Privacy, in plain words" kicker="The short version: we read, we count, we forget" updated="7 December 2026" theme="mint">
+    <LegalPage title="Privacy, in plain words" kicker="The short version: we read, we count, we forget" updated="5 December 2026" theme="mint">
       <h2>What we read</h2>
       <p>When you connect X, you give Yapped read-only access with these permissions: <code>users.read</code>, <code>tweet.read</code> and <code>follows.read</code>. We use them to read:</p>
       <ul>
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           <strong>Raw posts: never stored.</strong> They&apos;re processed in memory to count things up and then thrown away.
         </li>
         <li>
-          <strong>Your computed wrap: 24 hours.</strong> We cache the totals, charts, streak, top words, hashtags, mentioned accounts and personality result. The cache also includes the text and counts of ranked posts, with up to ten posts in each ranking for likes and views. Reloading can reuse this data without another round of X API calls.
+          <strong>Your computed wrap: 24 hours.</strong> This is the summary the cards show: totals, the monthly and hourly charts, your streak, your most used words, hashtags and mentioned accounts, your personality result, and the text and counts of your top post plus up to three runners up. It&apos;s cached so reloading doesn&apos;t cost another round of X API calls, then it&apos;s deleted.
         </li>
         <li>
           <strong>Follow check: up to 30 days.</strong> A note that the follow was confirmed, so you aren&apos;t asked again.
