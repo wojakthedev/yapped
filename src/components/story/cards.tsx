@@ -774,20 +774,45 @@ export function MostLikedCard(p: CardProps) {
 
 // ------------------------------------------------------------------ Circle (top 10 people)
 
+/** Splits people into up to three rings around the center, closest friends innermost. */
+function ringSplit(n: number): number[] {
+  if (n <= 8) return [n];
+  if (n <= 20) {
+    const first = Math.min(8, Math.round(n * 0.4));
+    return [first, n - first];
+  }
+  return [8, Math.min(12, n - 8), Math.max(0, n - 20)].filter((v) => v > 0);
+}
+
+const RINGS = [
+  { rx: 72, ry: 80, size: 46 },
+  { rx: 118, ry: 130, size: 34 },
+  { rx: 160, ry: 178, size: 26 },
+];
+
 export function InnerCircleCard(p: CardProps) {
   const { stats, theme } = p;
-  const people = (stats.circle && stats.circle.length > 0 ? stats.circle : stats.mentions).slice(0, 10);
-  const cx = 180, cy = 338, rx = 122, ry = 142;
-  const colors = [theme.accent, theme.accent2, "#ffc531", "#8b5cff", "#3ddc97", "#ff8a3d", "#2fb7ff", "#ff5fa2", "#c8ff3d", "#ffd23f"];
+  const people = (stats.circle && stats.circle.length > 0 ? stats.circle : stats.mentions).slice(0, 48);
+  const cx = 180, cy = 350;
+  const split = ringSplit(people.length);
+  const placed: { m: (typeof people)[number]; x: number; y: number; size: number; ring: number; i: number }[] = [];
+  let k = 0;
+  split.forEach((count, ring) => {
+    const { rx, ry, size } = RINGS[ring];
+    const offset = ring * 0.37 - Math.PI / 2;
+    for (let j = 0; j < count; j++, k++) {
+      const a = (j / count) * Math.PI * 2 + offset;
+      placed.push({ m: people[k], x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, size, ring, i: k });
+    }
+  });
+  const line = theme.dark ? "#ffffff" : theme.ink;
   return (
     <CardFrame {...p}>
-      <Sparkle size={16} className="absolute" style={{ left: 26, top: 112 }} />
-      <div className="absolute inset-x-0 top-[52px] flex justify-center">
+      <Sparkle size={16} className="absolute" style={{ left: 26, top: 96 }} />
+      <div className="absolute inset-x-0 top-[56px] flex justify-center">
         <Pop from="scale">
-          <Bubble dark={theme.dark} shadow={theme.accent} size={24} tail="right">
-            Your
-            <br />
-            circle
+          <Bubble dark={theme.dark} shadow={theme.accent} size={22} tail="right">
+            Your circle
           </Bubble>
         </Pop>
       </div>
@@ -799,37 +824,36 @@ export function InnerCircleCard(p: CardProps) {
       ) : (
         <>
           <svg aria-hidden viewBox="0 0 360 640" className="absolute inset-0" width={360} height={640}>
-            <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={theme.ink} strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="3 6" />
-            {people.map((_, i) => {
-              const a = (i / people.length) * Math.PI * 2 - Math.PI / 2;
-              return <line key={i} x1={cx} y1={cy} x2={r2(cx + Math.cos(a) * rx)} y2={r2(cy + Math.sin(a) * ry)} stroke={theme.ink} strokeOpacity="0.15" strokeWidth="1" />;
-            })}
+            {split.map((_, ring) => (
+              <ellipse key={ring} cx={cx} cy={cy} rx={RINGS[ring].rx} ry={RINGS[ring].ry} fill="none" stroke={line} strokeOpacity={0.22 - ring * 0.04} strokeWidth="1.2" />
+            ))}
           </svg>
 
-          <Pop from="scale" delay={0.1} className="absolute" style={{ left: cx - 40, top: cy - 40 }}>
-            <Avatar src={stats.profile.avatarUrl} name={stats.profile.name} size={80} style={{ boxShadow: `0 0 0 3px #fff, 0 0 0 5.5px ${theme.dark ? theme.accent : INK}` }} />
+          <Pop from="scale" delay={0.1} className="absolute" style={{ left: cx - 37, top: cy - 37 }}>
+            <Avatar src={stats.profile.avatarUrl} name={stats.profile.name} size={74} style={{ boxShadow: `0 0 0 3px ${theme.dark ? "#fff" : theme.paper}, 0 0 0 5px ${theme.dark ? theme.accent : INK}` }} />
           </Pop>
 
-          {people.map((m, i) => {
-            const a = (i / people.length) * Math.PI * 2 - Math.PI / 2;
-            const x = cx + Math.cos(a) * rx;
-            const y = cy + Math.sin(a) * ry;
+          {placed.map(({ m, x, y, size, ring, i }) => {
             const handle = m.text.replace(/^@/, "");
             return (
-              <Pop key={m.text} from="scale" delay={0.25 + i * 0.07} className="absolute flex w-[96px] flex-col items-center" style={{ left: r2(x - 48), top: r2(y - 22) }}>
-                <div className="relative">
-                  <GlossyChip shape="ball" color={colors[i % colors.length]} size={44} rotate={((i * 37) % 14) - 7}>
-                    {handle[0]?.toUpperCase()}
-                  </GlossyChip>
-                  <span className="absolute -right-1.5 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-[1.5px] border-ink bg-white px-0.5 font-mono text-[9px] font-bold text-ink">{i + 1}</span>
+              <Pop key={m.text} from="scale" delay={0.2 + ring * 0.25 + (i % 12) * 0.03} className="absolute" style={{ left: r2(x - size / 2), top: r2(y - size / 2) }}>
+                <div className="relative" title={`@${handle}`}>
+                  <Avatar
+                    src={m.avatarUrl ?? null}
+                    name={handle}
+                    size={size}
+                    style={{ boxShadow: `0 0 0 ${ring === 0 ? 2 : 1.5}px ${theme.dark ? "#ffffffcc" : INK}` }}
+                  />
+                  {i < 3 && (
+                    <span className="absolute -right-1.5 -top-1 flex h-[16px] min-w-[16px] items-center justify-center rounded-full border-[1.5px] border-ink bg-[#ffd23f] px-0.5 font-mono text-[9px] font-bold text-ink">{i + 1}</span>
+                  )}
                 </div>
-                <span className="mt-0.5 max-w-[96px] truncate rounded-full bg-ink px-1.5 py-[1px] font-mono text-[8.5px] text-white">@{handle}</span>
               </Pop>
             );
           })}
 
-          <Pop delay={1} className="absolute inset-x-7 top-[548px]">
-            <Caption className="!text-[12.5px]">{`The people you talked to most in ${stats.year}. #1 is @${people[0].text.replace(/^@/, "")}, ${people[0].count} times.`}</Caption>
+          <Pop delay={1} className="absolute inset-x-7 top-[552px]">
+            <Caption className="!text-[12.5px]">{`If X is a group chat, this is yours. #1 is @${people[0].text.replace(/^@/, "")}, ${people[0].count} times.`}</Caption>
           </Pop>
         </>
       )}

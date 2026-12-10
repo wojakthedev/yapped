@@ -58,6 +58,8 @@ export interface TopPost {
 export interface Counted {
   text: string;
   count: number;
+  /** Optional profile picture (pbs.twimg.com), used by the circle card. */
+  avatarUrl?: string | null;
 }
 
 export type PersonalityId =

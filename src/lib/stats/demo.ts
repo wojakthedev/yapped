@@ -162,6 +162,67 @@ export const DEMO_PROFILE: RawProfile = {
   public_metrics: { followers_count: 18_420, following_count: 612, tweet_count: 9_310 },
 };
 
+// The demo's circle: real accounts picked by the site owner, with their public X
+// profile pictures, served through our own /api/avatar proxy so exports stay untainted.
+// [handle, picture path under pbs.twimg.com/profile_images/ or null, mentions]
+const DEMO_CIRCLE: [string, string | null, number][] = [
+  ["sakatayasha", "2119862369618952192/socDfZAZ_200x200.jpg", 34],
+  ["GMIDave", null, 31],
+  ["ravikiran_dev7", "2097744382732705792/OXpPFAwv_200x200.jpg", 29],
+  ["Israfilv2", "2124209595916967936/LhjiK6c1_200x200.jpg", 27],
+  ["beingsalluu", "2126414468393705472/7T0rM8Q5_200x200.jpg", 25],
+  ["notjazii", "2130259942456385538/BsQpwoFh_200x200.jpg", 23],
+  ["CallMeCSZ", "2129270543706918912/2Qb-gkZw_200x200.jpg", 21],
+  ["kaddisdeployed", "2054860366228725761/dTRRDv2s_200x200.jpg", 19],
+  ["zazzy_stardust", "2105600532429877249/76cOV1SY_200x200.jpg", 17],
+  ["27_bishal", "2129232247790374912/-BAAIhzO_200x200.jpg", 15],
+  ["k2sbhai", "2124511392070049792/5AnG6l7T_200x200.jpg", 14],
+  ["parves075", "2126694498973671424/YN5fH08i_200x200.jpg", 12],
+  ["suraj_sharma14", "2079192339889938432/WEbyDq4I_200x200.jpg", 11],
+  ["silkcompute", "2120217389878882305/Ehx1YaqN_200x200.jpg", 10],
+  ["anya_yfa7", "2065370917098917888/UPo-dxfB_200x200.jpg", 10],
+  ["pengsonal", "2120076320252289024/BILHm0DC_200x200.jpg", 9],
+  ["AmbroseAbaasa", "2098537884915777536/B7UYHJOX_200x200.jpg", 9],
+  ["0xhaziq", "2128054224101818368/Vzj8Qw6P_200x200.jpg", 8],
+  ["hiarun02", "2111882693852229632/2o0V0KVs_200x200.jpg", 8],
+  ["itsjdraven", "2124548669563412480/BU90eXnX_200x200.jpg", 8],
+  ["chanduuu_cs", "2088702427671457792/O5xOi8aS_200x200.jpg", 7],
+  ["runcrate", "2117585211441770496/9l_SJXwP_200x200.png", 7],
+  ["dyfwsammy", "2128594224572407808/mzjicY30_200x200.jpg", 6],
+  ["Haleeeemahh", "2097369816730320897/QM8IDmQs_200x200.jpg", 6],
+  ["CodeWithAmann", "2109998553426984961/xJz5yaNw_200x200.jpg", 6],
+  ["CryptoWithunter", "2128262428274356224/X3NIBe6G_200x200.jpg", 5],
+  ["arifcreationai", "2117517376564645889/_KI6F_19_200x200.jpg", 5],
+  ["tryfreepi", "2120199936956387328/vhd1VEIm_200x200.jpg", 5],
+  ["zzaba_a", "2101771068541198336/scJ-rWUC_200x200.jpg", 4],
+  ["iamaech_0", "2128241303473508352/GxVGSKof_200x200.jpg", 4],
+  ["Goura_vk", "2079680334455873536/1abFH5xB_200x200.jpg", 4],
+  ["cheaf25master", "2124151534703542272/KhVRskx8_200x200.jpg", 4],
+  ["grok", "2057885623374290944/lmj0pawP_200x200.jpg", 3],
+  ["heynoxyz", "2130692013104541696/maxgoko7_200x200.jpg", 3],
+  ["ishuverse0", "2043371193928134656/YY8GRp49_200x200.jpg", 3],
+  ["X", "1955359038532653056/OSHY3ewP_200x200.jpg", 3],
+  ["vib3coded", "2093006364729659392/0EAnjDsN_200x200.jpg", 3],
+  ["SileenTWeb3", "2130143080863199232/CxGypaD7_200x200.jpg", 2],
+  ["NimraIq14378391", "2103513899610025984/s54FII-a_200x200.jpg", 2],
+  ["yohakujpn", "2083104990667677696/7gP07-3Z_200x200.jpg", 2],
+  ["GoogleLabs", "1792661411102863360/fzzB7K-f_200x200.png", 2],
+  ["lenny_enderle", "2091971405562720256/ggUmrqIh_200x200.jpg", 2],
+  ["neropursue", "2044050048720195584/2igILgnd_200x200.jpg", 2],
+  ["MAXdeg0", "2120018662136373248/rkQ5dqj7_200x200.jpg", 2],
+  ["ShazXcode", "2110973384930779136/_PvKNPls_200x200.jpg", 2],
+  ["sashikantsingh_", "2045119687361744896/zNeRIAw6_200x200.jpg", 2],
+  ["RushixWeb3", "2121596991709061120/FRUEPwj9_200x200.jpg", 2],
+  ["Itstheanurag", "2056017187375296512/neIMK2M2_200x200.jpg", 2],
+];
+
+const demoCircle = () =>
+  DEMO_CIRCLE.map(([handle, pic, count]) => ({
+    text: `@${handle}`,
+    count,
+    avatarUrl: pic ? `/api/avatar?u=${encodeURIComponent(`https://pbs.twimg.com/profile_images/${pic}`)}` : null,
+  }));
+
 export function demoStats(year = 2026): WrapStats {
   const now = new Date(`${year}-12-05T12:00:00Z`);
   const stats = computeStats({
@@ -175,7 +236,7 @@ export function demoStats(year = 2026): WrapStats {
     now,
     avatarUrl: "/owner-avatar.jpg",
   });
-  return { ...stats, demo: true };
+  return { ...stats, circle: demoCircle(), demo: true };
 }
 
 /** Demo for the free Lite wrap: profile numbers only. */
